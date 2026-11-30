@@ -1,11 +1,125 @@
 {% extends "base.html" %}
+{% import "_composants.html" as c %}
 {% block contenu %}
 <header class="entete">
   <div>
     <div class="surtitre">Année {{ annee.libelle }}{% if principale %} · {{ principale.etab.nom }} · {{ principale.periode }}{% endif %}</div>
     <h1>Bonjour{% if profil.nom %} {{ profil.nom }}{% endif %}</h1>
   </div>
+  <div class="actions">
+    <button type="button" class="bouton bouton--sombre" disabled aria-describedby="aide-bilan">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      Exporter un bilan PDF
+    </button>
+    <span id="aide-bilan" class="sr-only">Le bilan PDF arrive au lot 11.</span>
+    {% if vues | length > 1 %}
+    <form method="get" action="/" class="selecteur">
+      <label class="champ">Classe
+        <select name="vue" onchange="this.form.submit()">
+          {% for code, libelle in vues %}<option value="{{ code }}"{% if tdb and code == tdb.vue.code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit" class="bouton bouton--secondaire">Afficher</button></noscript>
+    </form>
+    {% endif %}
+  </div>
 </header>
+
+{% if not tdb %}
+<section class="carte">
+  <h2>Pour commencer</h2>
+  <p class="texte-2">Ajoute ton établissement et ta classe dans l'écran <a href="/etablissements">Établissements</a> : le tableau de bord se remplira au fil de tes séances.</p>
+</section>
+{% else %}
+<section class="grille" aria-label="Progression et heures">
+  <div class="carte carte--jauge">
+    {% if tdb.compteurs %}
+    {% set k = tdb.compteurs %}
+    {{ c.jauge([(k.pct_moi, "var(--fait-moi)"), (k.pct_titulaire, "var(--fait-titulaire)")], (k.pct_fait | round | int) ~ " %", "du référentiel",
+               (k.pct_fait | round | int) ~ " % du référentiel fait : " ~ (k.pct_titulaire | round | int) ~ " % par le titulaire, " ~ (k.pct_moi | round | int) ~ " % par moi") }}
+    <div class="legende">
+      <h2>Progression globale</h2>
+      {{ c.legende("var(--fait-titulaire)", "Fait par le titulaire · " ~ (k.pct_titulaire | round | int) ~ " %") }}
+      {{ c.legende("var(--fait-moi)", "Fait par moi · " ~ (k.pct_moi | round | int) ~ " %") }}
+      {{ c.legende(None, "Reste à faire · " ~ (100 - (k.pct_titulaire | round | int) - (k.pct_moi | round | int)) ~ " %") }}
+    </div>
+    {% else %}
+    <div class="legende">
+      <h2>Progression globale</h2>
+      <p class="texte-2">Choisis le référentiel de la classe dans le <a href="/referentiel?classe={{ tdb.vue.classe.id }}">suivi du référentiel</a>.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="carte carte--jauge">
+    {{ c.jauge([(tdb.pct_heures, "var(--vert)")], ((tdb.heures.total / 60) | round | int) ~ " h", "sur " ~ (tdb.prevu | duree) ~ " prévues",
+               (tdb.heures.total | duree) ~ " faites sur " ~ (tdb.prevu | duree) ~ " prévues") }}
+    <div class="legende">
+      <h2>Heures de cours faites</h2>
+      {% for libelle, minutes in tdb.detail_heures %}
+      <div class="ligne-valeur"><span>{{ libelle }}</span><b>{{ minutes | duree }}</b></div>
+      {% else %}
+      <p class="texte-2 petit">Aucune séance pointée pour l'instant.</p>
+      {% endfor %}
+      <div class="note">
+        Reste {{ tdb.restant | duree if tdb.restant else "0 h" }} jusqu'à la fin du remplacement, vacances et PFMP déduites{% if tdb.par_activite_restante %}, soit environ {{ tdb.par_activite_restante | duree }} par activité restante{% endif %}.
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if tdb.blocs %}
+<section class="carte" aria-labelledby="titre-blocs">
+  <h2 id="titre-blocs">Par bloc de compétences</h2>
+  {% for b in tdb.blocs %}
+  <div class="bloc-barre">
+    <div class="ligne-valeur"><span><b>{{ b.code }}</b> · {{ b.intitule }}</span><b>{{ b.compteurs.pct_fait | round | int }} %</b></div>
+    {{ c.barre([(b.compteurs.pct_titulaire, "var(--fait-titulaire)"), (b.compteurs.pct_moi, "var(--fait-moi)")],
+               b.code ~ " : " ~ (b.compteurs.pct_fait | round | int) ~ " % fait") }}
+  </div>
+  {% endfor %}
+  <a href="/referentiel?classe={{ tdb.vue.classe.id }}&vue={{ tdb.vue.groupe_id or 'classe' }}">Voir le détail par activité →</a>
+</section>
+{% endif %}
+
+<section class="grille-alertes" aria-label="Alertes">
+  {% for r in tdb.retards %}{{ c.alerte("retard", "Retard sur le programme", r.texte) }}{% endfor %}
+  {% if tdb.equilibre %}{{ c.alerte("info", "Équilibre entre les groupes", tdb.equilibre.texte) }}{% endif %}
+  {% if tdb.a_valider %}
+  {{ c.alerte("a-valider", "À valider", (tdb.a_valider ~ " séance" ~ ("s" if tdb.a_valider > 1 else "") ~ " à pointer dans le cahier de textes →"), "/cahier-de-textes?etablissement=" ~ tdb.vue.etablissement.id ~ "#a-valider") }}
+  {% endif %}
+  {% if not tdb.retards and not tdb.equilibre and not tdb.a_valider %}
+  {{ c.alerte("succes", "Tout va bien", "Pas de retard, groupes équilibrés, cahier de textes à jour.") }}
+  {% endif %}
+</section>
+
+<section class="grille-chiffres" aria-label="Chiffres clés">
+  {{ c.chiffre("Séances annulées", tdb.annulees) }}
+  {{ c.chiffre("Activités terminées", (tdb.compteurs.faites ~ " / " ~ tdb.compteurs.total) if tdb.compteurs else "—") }}
+  {{ c.chiffre("Contrôles générés", tdb.controles) }}
+  {{ c.chiffre("Activités évaluées", ((100 * tdb.compteurs.evaluees / tdb.compteurs.total) | round | int ~ " %") if tdb.compteurs and tdb.compteurs.total else "—") }}
+</section>
+
+<section class="grille" aria-label="Dernières séances et génération rapide">
+  <div class="carte">
+    <h2>Dernières séances</h2>
+    <div class="lignes">
+      {% for o, fait in tdb.dernieres %}
+      <div class="ligne"><span><b>{{ fait }}</b>{% if o.resume %} · {{ o.resume }}{% endif %}</span><span class="texte-2">{{ jour_court(o.date_seance) }} · {{ ((o.heure_fin.hour * 60 + o.heure_fin.minute) - (o.heure_debut.hour * 60 + o.heure_debut.minute)) | duree }}</span></div>
+      {% else %}
+      <p class="texte-2 petit">Les séances pointées « faites » dans le <a href="/cahier-de-textes">cahier de textes</a> s'affichent ici.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <form method="get" action="/generateur" class="carte carte--sombre">
+    <h2>Générer rapidement</h2>
+    <label class="champ champ--sombre">Dis-moi ce dont tu as besoin
+      <textarea name="demande" rows="3" placeholder="Ex. : contrôle type BC2 sur l'activité 2.1, 1 h, entreprise réelle"></textarea>
+    </label>
+    <button type="submit" class="bouton bouton--principal">Générer</button>
+  </form>
+</section>
+{% endif %}
 
 <section class="carte" aria-labelledby="titre-mes-etablissements">
   <div class="titre-carte">
@@ -28,6 +142,4 @@
   <p class="texte-2">Aucun établissement pour l'instant. <a href="/etablissements">Ajoute ton premier établissement.</a></p>
   {% endif %}
 </section>
-
-{% include "_a_venir_carte.html" %}
 {% endblock %}

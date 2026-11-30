@@ -594,3 +594,9 @@ details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: v
 .evenement form { margin: 0; }
 .evenement .bouton--lien-danger { min-height: 32px; font-size: 13px; }
 .grille-deux-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* ---------- Tableau de bord ---------- */
+
+.carte--sombre { background: var(--menu-fond); color: #fff; }
+.champ--sombre { color: var(--menu-texte); font-weight: 400; }
+.champ--sombre textarea { border: none; }

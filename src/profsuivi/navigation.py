@@ -25,6 +25,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Alertes : retard sur le programme, équilibre entre groupes, séances à valider",
             "Chiffres clés, dernières séances et génération rapide",
         ),
+        construit=True,
     ),
     Ecran(
         "/emploi-du-temps",

@@ -8,7 +8,7 @@ from ..db import obtenir_session
 from ..dependances import annee_courante, exiger_demarrage
 from ..modeles import AnneeScolaire
 from ..navigation import ECRANS, Ecran
-from ..services import etablissements
+from ..services import cahier, etablissements, tableau
 from ..services.annee import lire_profil
 from ..web import page
 
@@ -21,10 +21,14 @@ TABLEAU_DE_BORD = ECRANS[0]
 @router.get("/", response_class=HTMLResponse)
 def tableau_de_bord(
     request: Request,
+    vue: str | None = None,
     session: Session = Depends(obtenir_session),
     annee: AnneeScolaire = Depends(annee_courante),
 ) -> HTMLResponse:
+    cahier.synchroniser(session, annee)  # séances à valider à jour avant les calculs
     fiches = [etablissements.fiche(e) for e in etablissements.lister(session, annee)]
+    classes = etablissements.classes_de_l_annee(session, annee)
+    choisie = tableau.lire_vue(classes, vue)
     return page(
         request,
         "tableau_de_bord.html",
@@ -33,7 +37,10 @@ def tableau_de_bord(
             "annee": annee,
             "profil": lire_profil(session),
             "fiches": fiches,
-            "principale": fiches[0] if fiches else None,
+            "principale": etablissements.fiche(choisie.etablissement) if choisie else (fiches[0] if fiches else None),
+            "vues": tableau.options_vues(classes),
+            "tdb": tableau.construire(session, annee, choisie) if choisie else None,
+            "jour_court": cahier.jour_court,
         },
     )
 

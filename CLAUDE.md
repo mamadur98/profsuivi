@@ -6,7 +6,7 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
 
 ## Où on en est
 
-**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (prochain : lot 6, tableau de bord).
+**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (prochain : lot 8, générateur IA).
 
 ## Méthode
 
