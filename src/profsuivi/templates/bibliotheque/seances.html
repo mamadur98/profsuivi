@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Tes cours préparés, rangés par activité et par dossier</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <a class="bouton bouton--principal" href="/bibliotheque/importer{% if activite %}?activite={{ activite }}{% endif %}">+ Ajouter des cours</a>
+</header>
+
+{% include "bibliotheque/_onglets.html" %}
+
+<form method="get" action="/bibliotheque" class="carte carte--compacte" role="search">
+  <div class="formulaire-ajout">
+    <label class="champ">Rechercher dans mes cours
+      <input type="search" name="q" value="{{ q }}" placeholder="Ex. : paie, trésorerie, BC3…">
+    </label>
+    <label class="champ">Activité
+      <select name="activite">
+        <option value="">Toutes</option>
+        {% with choisie = activite %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}
+      </select>
+    </label>
+    <label class="champ">Dossier
+      <select name="dossier">
+        <option value="">Tous</option>
+        {% for d in dossiers %}<option value="{{ d.id }}"{% if d.id == dossier %} selected{% endif %}>{{ libelle_dossier(d) }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="bouton bouton--secondaire">Chercher</button>
+  </div>
+  {% if filtre_actif %}<p class="aide">{{ nombre }} séance{{ "s" if nombre > 1 }} trouvée{{ "s" if nombre > 1 }}. <a href="/bibliotheque">Tout afficher</a></p>{% endif %}
+</form>
+
+{% if not groupes %}
+  {% if filtre_actif %}
+  <section class="carte"><p>Aucune séance ne correspond à ta recherche.</p></section>
+  {% else %}
+  <section class="carte">
+    <h2>Ta bibliothèque est vide</h2>
+    <p class="texte-2">Ajoute tes cours (Word, PDF, PowerPoint…) et range-les par activité et par dossier. ProfSuivi lit leur texte : tu pourras ensuite les retrouver d'une simple recherche.</p>
+    <div class="actions"><a class="bouton bouton--principal" href="/bibliotheque/importer">+ Ajouter mes premiers cours</a></div>
+  </section>
+  {% endif %}
+{% endif %}
+
+{% for g in groupes %}
+<section class="carte" aria-label="{{ g.activite.code ~ ' ' ~ g.activite.intitule if g.activite else 'Sans activité' }}">
+  <h2>{% if g.activite %}{{ g.activite.code }} · {{ g.activite.intitule }}{% else %}Sans activité{% endif %}</h2>
+  {% for d in g.dossiers %}
+  <div class="dossier">
+    <div class="titre-dossier">
+      <b>{{ libelle_dossier(d.dossier) }}</b>
+      {% if d.dossier %}
+      <details class="details-modifier">
+        <summary>Modifier le dossier</summary>
+        <form method="post" action="/bibliotheque/dossiers/{{ d.dossier.id }}" class="grille-3">
+          <label class="champ">Numéro<input name="numero" value="{{ d.dossier.numero }}"></label>
+          <label class="champ">Intitulé<input name="intitule" value="{{ d.dossier.intitule }}"></label>
+          <label class="champ">Activité
+            <select name="activite"><option value="">Aucune</option>{% with choisie = d.dossier.activite_id %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}</select>
+          </label>
+          <div class="actions"><button type="submit" class="bouton bouton--principal bouton--petit">Enregistrer</button></div>
+        </form>
+        {% if not d.dossier.seances %}
+        <form method="post" action="/bibliotheque/dossiers/{{ d.dossier.id }}/supprimer"><button type="submit" class="bouton--lien-danger">Supprimer le dossier</button></form>
+        {% endif %}
+      </details>
+      {% endif %}
+    </div>
+    <ul class="liste-seances">
+      {% for r in d.resultats %}{% set s = r.seance %}{% set seance = r.seance %}
+      <li class="seance">
+        <div class="seance-haut">
+          <a href="/bibliotheque/seances/{{ s.id }}"><b>Séance {{ s.numero }}</b> · {{ s.titre }}</a>
+          <span class="texte-2 petit">{{ s.duree_min | duree }}</span>
+        </div>
+        {% if r.extrait %}<p class="extrait">{{ r.extrait }}</p>{% endif %}
+        {% if s.fichiers %}
+        <div class="fichiers">
+          {% for f in s.fichiers %}<a class="fichier" href="/bibliotheque/fichiers/{{ f.id }}"><span class="type-fichier">{{ f.type | upper }}</span>{{ f.nom }}</a>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="actions">
+          {% for cible in cibles[s.id] %}{% set statut = statuts[s.id].get(cible.cle, "a_faire") %}{% include "bibliotheque/_statut.html" %}{% endfor %}
+          <button type="button" class="bouton bouton--secondaire bouton--petit" disabled title="Arrive avec le générateur (lot 8)">Générer une variante</button>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

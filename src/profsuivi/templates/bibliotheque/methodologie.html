@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block titre %}Ma méthodologie de cours{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Ta façon de construire une séance, pour que l'IA l'imite</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+</header>
+
+{% include "bibliotheque/_onglets.html" %}
+
+{% if erreur %}
+<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Enregistrement impossible</span><span>{{ erreur }}</span></div>
+{% endif %}
+
+<form method="post" action="/bibliotheque/methodologie" class="pile" novalidate>
+  {# Bouton par défaut (touche Entrée) : enregistrer, et non monter ou descendre une étape. #}
+  <button type="submit" name="action" value="enregistrer" class="sr-only" tabindex="-1" aria-hidden="true">Enregistrer</button>
+
+  <section class="carte" aria-labelledby="titre-deroule">
+    <div class="titre-carte">
+      <h2 id="titre-deroule">Déroulé type</h2>
+      <span class="texte-2">Durée totale : {{ duree_totale | duree }}</span>
+    </div>
+    <ol class="etapes-methodo">
+      {% for e in m.etapes + [{"titre": "", "duree_min": "", "description": ""}] %}
+      <li class="etape-methodo{% if loop.last %} etape-methodo--nouvelle{% endif %}">
+        <div class="grille-etape">
+          <label class="champ">{{ "Nouvelle étape" if loop.last else "Étape " ~ loop.index }}
+            <input name="etape_titre" value="{{ e.titre }}" placeholder="Ex. : Accroche, mise en situation…">
+          </label>
+          <label class="champ">Durée (min)<input name="etape_duree" value="{{ e.duree_min }}" inputmode="numeric"></label>
+        </div>
+        <label class="champ">Description<textarea name="etape_description" rows="2">{{ e.description }}</textarea></label>
+        {% if not loop.last %}
+        <div class="actions">
+          <button type="submit" name="action" value="monter:{{ loop.index0 }}" class="bouton bouton--secondaire bouton--petit"{% if loop.first %} disabled{% endif %}>↑ Monter</button>
+          <button type="submit" name="action" value="descendre:{{ loop.index0 }}" class="bouton bouton--secondaire bouton--petit"{% if loop.index == m.etapes | length %} disabled{% endif %}>↓ Descendre</button>
+          <button type="submit" name="action" value="supprimer:{{ loop.index0 }}" class="bouton--lien-danger">Supprimer</button>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="aide">Remplis « Nouvelle étape », puis enregistre : elle s'ajoute au déroulé.</p>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-habitudes">
+    <h2 id="titre-habitudes"><label for="habitudes">Mes habitudes</label></h2>
+    <div class="champ"><textarea id="habitudes" name="habitudes" rows="4" placeholder="Ex. : je commence toujours par une situation d'entreprise ; j'alterne travail individuel et en binôme…">{{ m.habitudes }}</textarea></div>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-supports">
+    <h2 id="titre-supports">Supports que je produis</h2>
+    <div class="grille-2">
+      {% for s in supports %}<label class="case"><input type="checkbox" name="supports" value="{{ s }}"{% if s in m.supports %} checked{% endif %}> {{ s }}</label>{% endfor %}
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-modeles">
+    <h2 id="titre-modeles">Séances modèles</h2>
+    <p class="texte-2">Choisis {{ modeles_max }} séances au plus de ta bibliothèque : l'IA imitera leur style.</p>
+    {% if toutes_seances %}
+    <div class="grille-3">
+      {% for i in range(modeles_max) %}
+      <label class="champ">Modèle {{ i + 1 }}
+        <select name="modeles">
+          <option value="">Aucune</option>
+          {% for s in toutes_seances %}<option value="{{ s.id }}"{% if m.modeles | length > i and m.modeles[i] == s.id %} selected{% endif %}>{{ libelle_dossier(s.dossier) }} · {{ libelle_seance(s) }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="aide">Ta bibliothèque est encore vide : <a href="/bibliotheque/importer">ajoute des cours</a> pour pouvoir en choisir.</p>
+    {% endif %}
+  </section>
+
+  <div class="actions">
+    <button type="submit" name="action" value="enregistrer" class="bouton bouton--principal bouton--grand">Enregistrer ma méthodologie</button>
+    <button type="button" class="bouton bouton--secondaire bouton--grand" disabled title="Arrive avec les fonctions IA (lot 9)">Générer une séance dans mon style</button>
+  </div>
+</form>
+{% endblock %}

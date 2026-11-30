@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter des cours{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/bibliotheque">Bibliothèque de cours</a> › Ajouter des cours</div>
+    <h1>Ajouter des cours</h1>
+  </div>
+</header>
+
+{% if erreur %}
+<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Import impossible</span><span>{{ erreur }}</span></div>
+{% endif %}
+
+<form method="post" action="/bibliotheque/importer" enctype="multipart/form-data" class="pile" novalidate>
+  <section class="carte" aria-labelledby="titre-fichiers">
+    <h2 id="titre-fichiers">1. Les fichiers</h2>
+    <label class="champ">Fichiers Word, PDF, PowerPoint…
+      <input type="file" name="fichiers" multiple accept="{{ extensions }}">
+    </label>
+    <p class="aide">Tu peux en choisir plusieurs d'un coup (touche Cmd ou Ctrl enfoncée). Ils sont copiés dans ton dossier de données : tes fichiers d'origine ne bougent pas.</p>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-rangement">
+    <h2 id="titre-rangement">2. Où les ranger</h2>
+    <div class="grille-2">
+      <label class="champ">Activité du référentiel
+        <select name="activite">
+          <option value="">Aucune pour l'instant</option>
+          {% with choisie = valeurs.activite %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}
+        </select>
+      </label>
+      <label class="champ">Dossier
+        <select name="dossier" data-commande-visibilite>
+          <option value="">Aucun dossier</option>
+          {% for d in dossiers %}<option value="{{ d.id }}"{% if valeurs.dossier | string == d.id | string %} selected{% endif %}>{{ libelle_dossier(d) }}</option>{% endfor %}
+          <option value="nouveau"{% if valeurs.dossier == "nouveau" %} selected{% endif %}>Nouveau dossier…</option>
+        </select>
+      </label>
+    </div>
+    <fieldset class="grille-2 groupe-champs" data-visible-si="dossier=nouveau">
+      <legend>Nouveau dossier</legend>
+      <label class="champ">Numéro<input name="nouveau_numero" value="{{ valeurs.nouveau_numero or '' }}" placeholder="Ex. : 12"></label>
+      <label class="champ">Intitulé<input name="nouveau_intitule" value="{{ valeurs.nouveau_intitule or '' }}" placeholder="Ex. : La trésorerie"></label>
+    </fieldset>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-decoupage">
+    <h2 id="titre-decoupage">3. Les séances</h2>
+    <div class="pile">
+      <label class="case"><input type="radio" name="decoupage" value="fichier" data-commande-visibilite{% if valeurs.decoupage != "une" %} checked{% endif %}> Une séance par fichier</label>
+      <label class="case"><input type="radio" name="decoupage" value="une" data-commande-visibilite{% if valeurs.decoupage == "une" %} checked{% endif %}> Tous les fichiers dans une même séance</label>
+    </div>
+    <div class="grille-2">
+      <label class="champ" data-visible-si="decoupage=une">Titre de la séance<input name="titre" value="{{ valeurs.titre or '' }}" placeholder="Par défaut : le nom du premier fichier"></label>
+      <label class="champ">Durée de chaque séance (heures)<input name="duree" value="{{ valeurs.duree }}" inputmode="decimal" placeholder="Ex. : 2 ou 1,5"></label>
+    </div>
+    <p class="aide">Les séances sont numérotées à la suite de celles du dossier. Tu pourras tout modifier ensuite (titre, durée, fichiers).</p>
+  </section>
+
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand">Importer</button>
+    <a class="bouton bouton--secondaire bouton--grand" href="/bibliotheque">Annuler</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Options d'une liste d'activités groupées par bloc. Variables : options_activites, choisie. #}
+{% for groupe, options in options_activites %}
+<optgroup label="{{ groupe }}">
+  {% for identifiant, libelle in options %}<option value="{{ identifiant }}"{% if identifiant == choisie %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+</optgroup>
+{% endfor %}

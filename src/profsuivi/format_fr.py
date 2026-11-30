@@ -40,6 +40,15 @@ def taille(octets: int) -> str:
     return f"{valeur:.1f} {unite}".replace(".", ",")
 
 
+def duree(minutes: int | float) -> str:
+    """« 2 h », « 1 h 30 », « 45 min »."""
+    minutes = int(round(minutes or 0))
+    heures, reste = divmod(minutes, 60)
+    if not heures:
+        return f"{reste} min"
+    return f"{heures} h" + (f" {reste:02d}" if reste else "")
+
+
 def liste(elements: list[str]) -> str:
     """« A », « A et B », « A, B et C »."""
     elements = [e for e in elements if e]

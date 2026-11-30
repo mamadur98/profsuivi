@@ -13,6 +13,7 @@ from ..db import obtenir_session
 from ..dependances import annee_courante, exiger_demarrage
 from ..modeles import Activite, AnneeScolaire, Classe, Referentiel
 from ..navigation import ECRANS
+from ..services import bibliotheque as biblio
 from ..services import etablissements as etabs
 from ..services import referentiel as refs
 from ..services import suivi
@@ -72,6 +73,7 @@ def _contexte_suivi(session: Session, classe: Classe, vue_param: str, bloc: str)
         blocs=codes_blocs,
         lignes=[(a, etats[a.id]) for a in liste],
         compteurs=suivi.compter(etats.values()),
+        cours=biblio.seances_par_activite(session),
         portee="référentiel" if bloc == "tous" else bloc,
     )
     return contexte

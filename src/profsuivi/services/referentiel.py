@@ -331,3 +331,16 @@ def compter(referentiel: Referentiel) -> dict[str, int]:
 
 def nom_fichier_export(referentiel: Referentiel) -> str:
     return f"referentiel-{referentiel.identifiant}.json"
+
+
+def options_activites(session: Session) -> list[tuple[str, list[tuple[int, str]]]]:
+    """Les activités de tous les référentiels installés, groupées par bloc (pour les listes déroulantes)."""
+    options = []
+    plusieurs = len(lister(session)) > 1
+    for referentiel in lister(session):
+        for bloc in referentiel.blocs:
+            prefixe = f"{referentiel.nom} · " if plusieurs else ""
+            options.append(
+                (f"{prefixe}{bloc.code} · {bloc.intitule}", [(a.id, f"{a.code} · {a.intitule}") for a in bloc.activites])
+            )
+    return options

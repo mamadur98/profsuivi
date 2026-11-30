@@ -25,6 +25,15 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "referentiel_installe": ("Référentiel installé", "Il est associé aux classes qui n'avaient pas encore de référentiel."),
     "referentiel_associe": ("Référentiel associé à la classe", ""),
     "referentiel_supprime": ("Référentiel supprimé", ""),
+    "cours_importes": ("Cours importés", "Tu peux modifier chaque séance : titre, durée, fichiers, compétences."),
+    "seance_enregistree": ("Séance enregistrée", ""),
+    "seance_supprimee": ("Séance supprimée", ""),
+    "fichiers_ajoutes": ("Fichiers ajoutés", ""),
+    "fichier_supprime": ("Fichier retiré", ""),
+    "fichier_deplace": ("Fichier déplacé", ""),
+    "dossier_enregistre": ("Dossier enregistré", ""),
+    "dossier_supprime": ("Dossier supprimé", ""),
+    "methodologie_enregistree": ("Méthodologie enregistrée", ""),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
@@ -40,6 +49,7 @@ gabarits.env.filters.update(
     jour=format_fr.jour,
     heure=format_fr.heure,
     taille=format_fr.taille,
+    duree=format_fr.duree,
 )
 
 

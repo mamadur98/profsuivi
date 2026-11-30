@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titre %}{{ libelle_seance(seance) }}{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/bibliotheque">Bibliothèque de cours</a> › {% if seance.dossier %}<a href="/bibliotheque?dossier={{ seance.dossier.id }}">{{ libelle_dossier(seance.dossier) }}</a>{% else %}Sans dossier{% endif %}</div>
+    <h1>{{ libelle_seance(seance) }}</h1>
+  </div>
+</header>
+
+{% if erreur %}
+<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Modification impossible</span><span>{{ erreur }}</span></div>
+{% endif %}
+
+<div class="deux-colonnes deux-colonnes--inverse">
+  <div class="colonne-fiche">
+    <section class="carte" aria-labelledby="titre-fichiers">
+      <h2 id="titre-fichiers">Fichiers</h2>
+      {% if seance.fichiers %}
+      <div class="lignes">
+        {% for f in seance.fichiers %}
+        <div class="ligne">
+          <span>
+            <a href="/bibliotheque/fichiers/{{ f.id }}"><span class="type-fichier">{{ f.type | upper }}</span>{{ f.nom }}</a>
+            <span class="texte-2 petit bloc">{{ f.taille | taille }} · {% if f.texte_lu %}texte lu ({{ f.texte_extrait | length }} caractères){% else %}texte non lu : le fichier reste utilisable, mais la recherche ne trouvera pas son contenu{% endif %}</span>
+          </span>
+          <span class="actions">
+            <form method="post" action="/bibliotheque/fichiers/{{ f.id }}/ouvrir"><button type="submit" class="bouton bouton--secondaire bouton--petit">Ouvrir</button></form>
+            {% if autres_seances %}
+            <details class="details-modifier">
+              <summary>Déplacer</summary>
+              <form method="post" action="/bibliotheque/fichiers/{{ f.id }}/deplacer" class="formulaire-ajout">
+                <label class="champ">Vers la séance
+                  <select name="seance">{% for s in autres_seances %}<option value="{{ s.id }}">{{ libelle_dossier(s.dossier) }} · {{ libelle_seance(s) }}</option>{% endfor %}</select>
+                </label>
+                <button type="submit" class="bouton bouton--principal bouton--petit">Déplacer</button>
+              </form>
+            </details>
+            {% endif %}
+            <form method="post" action="/bibliotheque/fichiers/{{ f.id }}/supprimer" data-confirmer="Retirer {{ f.nom }} de la bibliothèque ?"><button type="submit" class="bouton--lien-danger">Retirer</button></form>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="texte-2">Aucun fichier dans cette séance.</p>
+      {% endif %}
+      <form method="post" action="/bibliotheque/seances/{{ seance.id }}/fichiers" enctype="multipart/form-data" class="formulaire-ajout">
+        <label class="champ">Ajouter des fichiers<input type="file" name="fichiers" multiple></label>
+        <button type="submit" class="bouton bouton--contour">Ajouter</button>
+      </form>
+    </section>
+
+    <form method="post" action="/bibliotheque/seances/{{ seance.id }}" class="carte" aria-labelledby="titre-infos" novalidate>
+      <h2 id="titre-infos">Informations</h2>
+      <div class="grille-3">
+        <label class="champ">Titre<input name="titre" value="{{ seance.titre }}"></label>
+        <label class="champ">Numéro<input name="numero" value="{{ seance.numero }}" inputmode="numeric"></label>
+        <label class="champ">Durée (heures)<input name="duree" value="{{ (seance.duree_min / 60) | round(2) | string | replace('.0', '') | replace('.', ',') }}" inputmode="decimal"></label>
+      </div>
+      <div class="grille-2">
+        <label class="champ">Activité
+          <select name="activite"><option value="">Aucune</option>{% with choisie = seance.activite_id %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}</select>
+        </label>
+        <label class="champ">Dossier
+          <select name="dossier"><option value="">Aucun dossier</option>{% for d in dossiers %}<option value="{{ d.id }}"{% if d.id == seance.dossier_id %} selected{% endif %}>{{ libelle_dossier(d) }}</option>{% endfor %}</select>
+        </label>
+      </div>
+      {% if activite and activite.competences %}
+      <fieldset class="groupe-champs">
+        <legend>Compétences travaillées ({{ activite.code }})</legend>
+        {% for c in activite.competences %}
+        <label class="case case--haut"><input type="checkbox" name="competences" value="{{ c.id }}"{% if c.id in competences_liees %} checked{% endif %}> <span><b>{{ c.code }}</b> {{ c.intitule }}</span></label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+      <label class="champ">Notes<textarea name="notes" rows="3" placeholder="Déroulé, matériel, remarques…">{{ seance.notes }}</textarea></label>
+      <div class="actions"><button type="submit" class="bouton bouton--principal">Enregistrer</button></div>
+    </form>
+  </div>
+
+  <div class="colonne-liste">
+    <section class="carte" aria-labelledby="titre-avancement">
+      <h2 id="titre-avancement">Avancement par groupe</h2>
+      {% if cibles %}
+      <div class="pile pile--serree">
+        {% for cible in cibles %}{% set statut = statuts.get(cible.cle, "a_faire") %}{% include "bibliotheque/_statut.html" %}{% endfor %}
+      </div>
+      <p class="aide">Clique pour changer : à faire → en cours → faite.</p>
+      {% else %}
+      <p class="texte-2">Aucune classe cette année.</p>
+      {% endif %}
+    </section>
+    <section class="carte" aria-labelledby="titre-generer">
+      <h2 id="titre-generer">Générer</h2>
+      <button type="button" class="bouton bouton--secondaire" disabled>Générer une variante</button>
+      <p class="aide">Arrive avec le générateur (lot 8).</p>
+    </section>
+    <form method="post" action="/bibliotheque/seances/{{ seance.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer cette séance et ses fichiers ? C'est définitif.">
+      <button type="submit" class="bouton bouton--danger">Supprimer la séance</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

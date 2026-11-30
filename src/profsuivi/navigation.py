@@ -86,6 +86,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Recherche dans le texte des cours",
             "Ta méthodologie de cours, pour que l'IA imite ton style",
         ),
+        construit=True,
     ),
     Ecran(
         "/calendrier",

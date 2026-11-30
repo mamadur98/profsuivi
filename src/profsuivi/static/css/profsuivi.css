@@ -485,3 +485,34 @@ a.alerte:hover { text-decoration: none; box-shadow: 0 0 0 1px var(--gris-bordure
 .activite-referentiel h3 { font-size: 15px; font-weight: 600; }
 .liste-competences { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 0; list-style: none; font-size: 14px; }
 details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--bleu); min-height: var(--hauteur-tactile); display: flex; align-items: center; }
+
+/* ---------- Bibliothèque de cours ---------- */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pile--serree { gap: 8px; }
+.groupe-champs { margin: 0; padding: 12px 16px 16px; border: 1px solid var(--gris-ligne); border-radius: var(--rayon-tuile); display: flex; flex-direction: column; gap: 6px; }
+.groupe-champs[hidden] { display: none; }
+.groupe-champs legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
+[data-visible-si][hidden] { display: none !important; }
+.case--haut { align-items: flex-start; min-height: 0; padding: 6px 0; }
+.case--haut input { margin-top: 2px; }
+.deux-colonnes--inverse .colonne-fiche { order: 0; }
+.dossier { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--gris-ligne); }
+.titre-dossier { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.liste-seances { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.seance { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--gris-piste); border-radius: var(--rayon-tuile); }
+.seance-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.seance-haut a { color: var(--texte); }
+.extrait { font-size: 13px; color: var(--texte-2); background: var(--fond); border-radius: var(--rayon); padding: 8px 10px; }
+.fichiers { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.fichier { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.type-fichier { display: inline-block; margin-right: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: var(--texte-2); background: var(--gris-ligne); border-radius: 4px; }
+.statut-seance { margin: 0; }
+.statut-seance--a_faire { background: var(--gris-ligne); color: #4A4F5A; }
+.statut-seance--en_cours { background: var(--orange-pale); color: #9A4612; }
+.statut-seance--faite { background: var(--vert-pale); color: var(--vert-fonce); }
+.etapes-methodo { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.etape-methodo { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--gris-piste); border-radius: var(--rayon-tuile); }
+.etape-methodo--nouvelle { border-style: dashed; }
+.grille-etape { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; }
+@media (max-width: 599px) { .grille-etape { grid-template-columns: 1fr; } }

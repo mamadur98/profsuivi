@@ -20,6 +20,22 @@ document.addEventListener("change", function (evenement) {
   if (champ) champ.disabled = evenement.target.checked;
 }, true);
 
+// Un élément marqué data-visible-si="nom=valeur" n'est affiché que si le champ « nom »
+// du même formulaire vaut « valeur » (par exemple le nouveau dossier à créer).
+function mettreAJourVisibilite(formulaire) {
+  formulaire.querySelectorAll("[data-visible-si]").forEach(function (element) {
+    const [nom, valeur] = element.getAttribute("data-visible-si").split("=");
+    const champ = formulaire.querySelector('[name="' + nom + '"]:checked') || formulaire.querySelector('select[name="' + nom + '"]');
+    element.hidden = !champ || champ.value !== valeur;
+  });
+}
+document.addEventListener("change", function (evenement) {
+  if (evenement.target.hasAttribute && evenement.target.hasAttribute("data-commande-visibilite") && evenement.target.form) {
+    mettreAJourVisibilite(evenement.target.form);
+  }
+});
+document.querySelectorAll("form").forEach(mettreAJourVisibilite);
+
 // Sur petit écran, le bouton « Menu » ouvre et ferme le menu latéral.
 (function () {
   "use strict";

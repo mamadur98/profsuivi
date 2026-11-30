@@ -2,7 +2,11 @@
 <tr id="activite-{{ activite.id }}">
   <td class="cellule-bloc">{{ activite.bloc.code }}</td>
   <td><b>{{ activite.code }}</b> · {{ activite.intitule }}</td>
-  <td class="texte-2">—</td>
+  <td>
+    {%- set nombre_cours = cours.get(activite.id, 0) if cours else 0 -%}
+    {%- if nombre_cours %}<a href="/bibliotheque?activite={{ activite.id }}">{{ nombre_cours }} séance{{ "s" if nombre_cours > 1 }}</a>
+    {%- else %}<a class="texte-2" href="/bibliotheque/importer?activite={{ activite.id }}">Ajouter</a>{% endif -%}
+  </td>
   <td>
     <form method="post" action="/referentiel/statut" hx-post="/referentiel/statut" hx-target="#activite-{{ activite.id }}" hx-swap="outerHTML">
       <input type="hidden" name="classe" value="{{ classe.id }}">

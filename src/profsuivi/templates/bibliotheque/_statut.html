@@ -1,0 +1,8 @@
+{# Statut d'une séance pour un groupe ; un clic le fait avancer. Variables : seance, cible, statut. #}
+{% set id_statut = "statut-" ~ seance.id ~ "-" ~ cible.classe.id ~ "-" ~ (cible.groupe.id if cible.groupe else "c") %}
+<form id="{{ id_statut }}" method="post" action="/bibliotheque/seances/{{ seance.id }}/statut" hx-post="/bibliotheque/seances/{{ seance.id }}/statut" hx-target="this" hx-swap="outerHTML" class="statut-seance">
+  <input type="hidden" name="classe" value="{{ cible.classe.id }}">
+  <input type="hidden" name="groupe" value="{{ cible.groupe.id if cible.groupe else '' }}">
+  <input type="hidden" name="retour" value="/bibliotheque/seances/{{ seance.id }}">
+  <button type="submit" class="statut statut-seance--{{ statut }}" title="Clique pour changer : à faire → en cours → faite" aria-label="{{ cible.libelle }} : {{ libelles_statut[statut] }}. Clique pour changer.">{{ cible.libelle }} · {{ libelles_statut[statut] }}</button>
+</form>

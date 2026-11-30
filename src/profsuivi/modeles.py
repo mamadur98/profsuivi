@@ -211,3 +211,84 @@ class SuiviActivite(SQLModel, table=True):
     evaluee: bool = False
     source: str = "manuel"
     maj_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+# --- Bibliothèque de cours (globale : elle survit au passage à une nouvelle année) ---
+
+
+class Dossier(SQLModel, table=True):
+    """Un dossier de cours (ex. « Dossier 234 »), souvent rattaché à une activité."""
+
+    __tablename__ = "dossier"
+
+    id: int | None = Field(default=None, primary_key=True)
+    numero: str = ""
+    intitule: str = ""
+    activite_id: int | None = Field(default=None, foreign_key="activite.id", ondelete="SET NULL", index=True)
+
+    seances: list["Seance"] = Relationship(
+        back_populates="dossier",
+        sa_relationship_kwargs={"order_by": "Seance.numero"},
+    )
+
+
+class Seance(SQLModel, table=True):
+    """Une séance préparée : un ou plusieurs fichiers, une durée, une activité."""
+
+    __tablename__ = "seance"
+
+    id: int | None = Field(default=None, primary_key=True)
+    dossier_id: int | None = Field(default=None, foreign_key="dossier.id", ondelete="SET NULL", index=True)
+    activite_id: int | None = Field(default=None, foreign_key="activite.id", ondelete="SET NULL", index=True)
+    numero: int = 1
+    titre: str = ""
+    duree_min: int = 120
+    notes: str = ""
+    cree_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    dossier: Dossier | None = Relationship(back_populates="seances")
+    fichiers: list["Fichier"] = Relationship(
+        back_populates="seance",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "Fichier.id"},
+    )
+
+
+class Fichier(SQLModel, table=True):
+    """Un fichier de cours importé (copié dans fichiers/cours/), avec son texte extrait."""
+
+    __tablename__ = "fichier"
+
+    id: int | None = Field(default=None, primary_key=True)
+    seance_id: int = Field(foreign_key="seance.id", ondelete="CASCADE", index=True)
+    nom: str  # nom d'origine, affiché
+    chemin: str  # relatif au dossier fichiers/
+    type: str = ""  # docx, pdf, pptx…
+    taille: int = 0
+    texte_extrait: str = ""
+    texte_normalise: str = ""  # minuscules, sans accents : pour la recherche
+    texte_lu: bool = False
+    importe_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    seance: Seance | None = Relationship(back_populates="fichiers")
+
+
+class SeanceCompetence(SQLModel, table=True):
+    """Compétences du référentiel travaillées dans une séance."""
+
+    __tablename__ = "seance_competence"
+
+    seance_id: int = Field(foreign_key="seance.id", ondelete="CASCADE", primary_key=True)
+    competence_id: int = Field(foreign_key="competence.id", ondelete="CASCADE", primary_key=True)
+
+
+class StatutSeance(SQLModel, table=True):
+    """Où en est une séance pour un groupe (ou la classe entière) : a_faire | en_cours | faite."""
+
+    __tablename__ = "statut_seance"
+
+    id: int | None = Field(default=None, primary_key=True)
+    seance_id: int = Field(foreign_key="seance.id", ondelete="CASCADE", index=True)
+    classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    statut: str = "a_faire"

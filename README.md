@@ -4,7 +4,7 @@ Application de suivi pour les enseignants, qui tourne **sur ton ordinateur** et 
 
 Elle sert à suivre ta progression dans le référentiel, tes heures de cours (faites et prévues) et ton cahier de textes. Elle range aussi tes séances déjà préparées et, avec une clé API Claude, génère des exercices, des contrôles et des fiches d'activité à partir de tes cours.
 
-> **État actuel : lot 3.** Le socle, l'assistant de démarrage, l'écran Établissements et le suivi du référentiel (Bac Pro AGOrA fourni) sont en place. Les autres écrans arrivent lot par lot.
+> **État actuel : lots 1, 2, 3 et 7.** Le socle, l'assistant de démarrage, les établissements, le suivi du référentiel (Bac Pro AGOrA fourni) et la bibliothèque de cours sont en place. Les autres écrans arrivent lot par lot.
 
 ## Ouvrir ProfSuivi
 
