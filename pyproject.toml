@@ -1,0 +1,36 @@
+[project]
+name = "profsuivi"
+dynamic = ["version"]
+description = "Application locale de suivi pour enseignants : progression dans le référentiel, heures de cours, cahier de textes, bibliothèque de cours."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14",
+    "fastapi>=0.115",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.18",
+    "sqlmodel>=0.0.22",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+profsuivi = "profsuivi.__main__:main"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16.2",
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/profsuivi/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/profsuivi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

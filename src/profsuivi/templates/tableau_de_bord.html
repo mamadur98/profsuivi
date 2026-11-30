@@ -1,0 +1,12 @@
+{% extends "a_venir.html" %}
+{% block avant %}
+<section class="carte" aria-labelledby="titre-bienvenue">
+  <h2 id="titre-bienvenue">Bienvenue dans ProfSuivi</h2>
+  <p>Le socle de l'application est en place : menu, charte visuelle, base de données, sauvegarde et restauration.</p>
+  <p class="texte-2">Tes données sont enregistrées dans <code class="chemin">{{ emplacements.racine }}</code>, à part du code de l'application. Une mise à jour n'y touchera jamais.</p>
+  <div class="actions">
+    <a class="bouton bouton--principal" href="/parametres">Sauvegarde et paramètres</a>
+    <a class="bouton bouton--secondaire" href="/charte">Voir la charte visuelle</a>
+  </div>
+</section>
+{% endblock %}

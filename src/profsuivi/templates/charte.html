@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_composants.html" as c %}
+{% block titre %}Charte visuelle{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Composants de l'interface</div>
+    <h1>Charte visuelle</h1>
+  </div>
+</header>
+<p class="texte-2 intro">Cette page rassemble les éléments visuels réutilisés dans tous les écrans. <b>Les chiffres sont des exemples</b>, pas tes données.</p>
+
+<section class="carte" aria-labelledby="titre-couleurs">
+  <h2 id="titre-couleurs">Couleurs</h2>
+  <div class="nuancier">
+    {% for nom, variable in [
+      ("Fait par le titulaire", "--fait-titulaire"),
+      ("Fait par moi · couleur principale", "--fait-moi"),
+      ("Groupe 1 (ex. P1)", "--groupe-1"),
+      ("Groupe 2 (ex. P2)", "--groupe-2"),
+      ("Classe entière", "--classe-entiere"),
+      ("AP / PP", "--ap"),
+      ("Alerte retard", "--retard"),
+      ("Annulation", "--annulation"),
+      ("Validé", "--valide"),
+    ] %}
+    <div class="nuance"><span class="nuance-pastille" style="background: var({{ variable }})"></span><span>{{ nom }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="grille">
+  <section class="carte carte--jauge" aria-labelledby="titre-jauge-1">
+    {{ c.jauge([(34, "var(--fait-moi)"), (24, "var(--fait-titulaire)")], "58 %", "du référentiel",
+               "Exemple : 58 % du référentiel fait, dont 24 % par le titulaire et 34 % par moi") }}
+    <div class="legende">
+      <h2 id="titre-jauge-1">Progression globale</h2>
+      {{ c.legende("var(--fait-titulaire)", "Fait par le titulaire · 24 %") }}
+      {{ c.legende("var(--fait-moi)", "Fait par moi · 34 %") }}
+      {{ c.legende(None, "Reste à faire · 42 %") }}
+    </div>
+  </section>
+
+  <section class="carte carte--jauge" aria-labelledby="titre-jauge-2">
+    {{ c.jauge([(26, "var(--valide)")], "46 h", "sur 178 h prévues", "Exemple : 46 heures faites sur 178 prévues") }}
+    <div class="legende">
+      <h2 id="titre-jauge-2">Heures de cours faites</h2>
+      <div class="ligne-valeur"><span>Groupe 1</span><b>19 h</b></div>
+      <div class="ligne-valeur"><span>Groupe 2</span><b>18 h</b></div>
+      <div class="ligne-valeur"><span>Classe entière + AP</span><b>9 h</b></div>
+      <p class="note">Reste 132 h jusqu'à la fin du remplacement, soit environ 13 h par activité restante.</p>
+    </div>
+  </section>
+</div>
+
+<section class="carte" aria-labelledby="titre-barres">
+  <h2 id="titre-barres">Par bloc de compétences</h2>
+  {% for nom, titulaire, moi in [("Bloc 1", 30, 42), ("Bloc 2", 25, 30), ("Bloc 3", 15, 26)] %}
+  <div class="bloc-barre">
+    <div class="ligne-valeur"><span><b>{{ nom }}</b> · intitulé du bloc</span><b>{{ titulaire + moi }} %</b></div>
+    {{ c.barre([(titulaire, "var(--fait-titulaire)"), (moi, "var(--fait-moi)")],
+               nom ~ " : " ~ titulaire ~ " % fait par le titulaire, " ~ moi ~ " % fait par moi") }}
+  </div>
+  {% endfor %}
+</section>
+
+<div class="grille-alertes" role="group" aria-label="Alertes d'exemple">
+  {{ c.alerte("retard", "Retard sur le programme", "Bloc 3 : il reste 40 h pour 4 activités. À ce rythme, il manquera environ 1 activité.") }}
+  {{ c.alerte("info", "Équilibre entre groupes", "Le groupe 2 a 2 h de moins que le groupe 1 (séance annulée le 7 janvier).") }}
+  {{ c.alerte("a-valider", "À valider", "3 séances d'hier à pointer dans le cahier de textes →", lien="/cahier-de-textes") }}
+</div>
+
+<div class="grille-chiffres">
+  {{ c.chiffre("Séances annulées", "2") }}
+  {{ c.chiffre("Activités terminées", "14 / 24") }}
+  {{ c.chiffre("Contrôles donnés", "5") }}
+  {{ c.chiffre("Compétences évaluées", "38 %") }}
+</div>
+
+<div class="grille">
+  <section class="carte" aria-labelledby="titre-boutons">
+    <h2 id="titre-boutons">Boutons</h2>
+    <div class="actions">
+      <button type="button" class="bouton bouton--principal">Principal</button>
+      <button type="button" class="bouton bouton--secondaire">Secondaire</button>
+      <button type="button" class="bouton bouton--sombre">Sombre</button>
+      <button type="button" class="bouton bouton--principal" disabled>Désactivé</button>
+    </div>
+    <h2>Badges</h2>
+    <div class="actions">
+      <span class="badge badge--groupe-1">P1</span>
+      <span class="badge badge--groupe-2">P2</span>
+      <span class="badge badge--classe">Classe entière</span>
+      <span class="badge badge--ap">AP / PP</span>
+    </div>
+    <div class="actions">
+      <span class="badge badge--a-faire">À faire</span>
+      <span class="badge badge--en-cours">En cours</span>
+      <span class="badge badge--fait-titulaire">Fait (titulaire)</span>
+      <span class="badge badge--fait-moi">Fait (moi)</span>
+      <span class="badge badge--validee">Faite</span>
+      <span class="badge badge--annulee">Annulée</span>
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-champs">
+    <h2 id="titre-champs">Champs</h2>
+    <label class="champ">Texte
+      <input type="text" value="Contrôle sur l'activité 2.1">
+    </label>
+    <label class="champ">Liste
+      <select><option>Classe entière</option><option>Groupe 1</option><option>Groupe 2</option></select>
+    </label>
+    <label class="case"><input type="checkbox" checked> Case à cocher</label>
+  </section>
+</div>
+{% endblock %}

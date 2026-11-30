@@ -1,0 +1,51 @@
+{# Composants visuels réutilisables. Voir la page /charte pour les voir tous. #}
+
+{# Jauge en anneau.
+   segments : liste de (pourcentage, couleur CSS), dans l'ordre ; le reste de l'anneau est gris.
+   etiquette : texte lu par les lecteurs d'écran (l'anneau est une image). #}
+{% macro jauge(segments, valeur, legende, etiquette) -%}
+{%- set ns = namespace(debut=0, parts=[]) -%}
+{%- for pourcentage, couleur in segments -%}
+  {%- set fin = ns.debut + pourcentage -%}
+  {%- set ns.parts = ns.parts + [couleur ~ " " ~ ns.debut ~ "% " ~ fin ~ "%"] -%}
+  {%- set ns.debut = fin -%}
+{%- endfor -%}
+{%- set ns.parts = ns.parts + ["var(--gris-piste) " ~ ns.debut ~ "% 100%"] -%}
+<div class="jauge" role="img" aria-label="{{ etiquette }}" style="background: conic-gradient({{ ns.parts | join(', ') }})">
+  <div class="jauge-centre" aria-hidden="true">
+    <div class="jauge-valeur">{{ valeur }}</div>
+    <div class="jauge-legende">{{ legende }}</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{# Barre de progression horizontale en plusieurs parts : liste de (pourcentage, couleur CSS). #}
+{% macro barre(segments, etiquette) -%}
+<div class="barre" role="img" aria-label="{{ etiquette }}">
+  {%- for pourcentage, couleur in segments %}<span style="width: {{ pourcentage }}%; background: {{ couleur }}"></span>{% endfor -%}
+</div>
+{%- endmacro %}
+
+{# Ligne de légende : pastille de couleur + texte. couleur=None donne une pastille vide (« reste à faire »). #}
+{% macro legende(couleur, texte) -%}
+<div class="legende-item">
+  {%- if couleur %}<span class="pastille" style="background: {{ couleur }}"></span>{% else %}<span class="pastille pastille--vide"></span>{% endif -%}
+  <span>{{ texte }}</span>
+</div>
+{%- endmacro %}
+
+{# Encadré d'alerte. type : retard, info, a-valider, succes, erreur. #}
+{% macro alerte(type, titre, texte, lien=None) -%}
+{%- if lien %}<a class="alerte alerte--{{ type }}" href="{{ lien }}">{% else %}<div class="alerte alerte--{{ type }}">{% endif -%}
+  <span class="alerte-titre">{{ titre }}</span>
+  <span>{{ texte }}</span>
+{%- if lien %}</a>{% else %}</div>{% endif %}
+{%- endmacro %}
+
+{# Chiffre clé : petit libellé + grand nombre. #}
+{% macro chiffre(libelle, valeur) -%}
+<div class="chiffre">
+  <div class="chiffre-label">{{ libelle }}</div>
+  <div class="chiffre-valeur">{{ valeur }}</div>
+</div>
+{%- endmacro %}

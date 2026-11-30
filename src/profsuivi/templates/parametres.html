@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Réglages de l'application</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+</header>
+
+{% if message %}
+<div class="alerte alerte--succes" role="status">
+  <span class="alerte-titre">{{ message[0] }}</span>
+  <span>{{ message[1] }}{% if auto %} Tes données d'avant ont été gardées dans la sauvegarde automatique <code class="chemin">{{ auto }}</code>.{% endif %}</span>
+</div>
+{% endif %}
+{% if erreur %}
+<div class="alerte alerte--erreur" role="alert">
+  <span class="alerte-titre">Restauration impossible</span>
+  <span>{{ erreur }}</span>
+</div>
+{% endif %}
+
+<div class="grille">
+  <section class="carte" aria-labelledby="titre-export">
+    <h2 id="titre-export">Exporter une sauvegarde</h2>
+    <p class="texte-2">Télécharge un fichier .zip avec toutes tes données : la base et le dossier <code>fichiers</code> (cours importés, documents générés, exports). Ta clé API n'y est pas incluse. Range ce fichier sur une clé USB ou dans ton espace en ligne.</p>
+    <form method="post" action="/parametres/sauvegarde">
+      <button type="submit" class="bouton bouton--principal">Exporter une sauvegarde</button>
+    </form>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-restaurer">
+    <h2 id="titre-restaurer">Restaurer une sauvegarde</h2>
+    <p class="texte-2">Remplace tes données actuelles par celles d'une sauvegarde. Avant, ProfSuivi garde automatiquement une copie de tes données actuelles.</p>
+    <form method="post" action="/parametres/restaurer" enctype="multipart/form-data" class="pile">
+      <label class="champ">Fichier de sauvegarde (.zip)
+        <input type="file" name="fichier" accept=".zip,application/zip" required>
+      </label>
+      <label class="case">
+        <input type="checkbox" name="confirmation" value="1" required>
+        Je comprends que mes données actuelles seront remplacées.
+      </label>
+      <div class="actions">
+        <button type="submit" class="bouton bouton--secondaire">Restaurer</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="carte" aria-labelledby="titre-automatiques">
+  <h2 id="titre-automatiques">Sauvegardes automatiques</h2>
+  <p class="texte-2">ProfSuivi en crée une avant chaque restauration et avant chaque mise à jour. Les {{ garder }} plus récentes sont gardées.</p>
+  {% if sauvegardes %}
+  <div class="lignes">
+    {% for s in sauvegardes %}
+    <div class="ligne">
+      <span><b>{{ s.motif }}</b> · {{ s.cree_le | date_fr }}</span>
+      <span class="actions">
+        <span class="texte-2">{{ s.taille | taille }}</span>
+        <a href="/parametres/sauvegardes/{{ s.nom | urlencode }}" download>Télécharger</a>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Aucune sauvegarde automatique pour l'instant.</p>
+  {% endif %}
+</section>
+
+<div class="grille">
+  <section class="carte" aria-labelledby="titre-donnees">
+    <h2 id="titre-donnees">Emplacement des données</h2>
+    <p><code class="chemin">{{ racine }}</code></p>
+    <p class="texte-2">Ce dossier est séparé du code de l'application : une mise à jour ou une réinstallation n'y touche jamais.</p>
+    <form method="post" action="/parametres/ouvrir-dossier">
+      <button type="submit" class="bouton bouton--secondaire">Ouvrir le dossier</button>
+    </form>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-apropos">
+    <h2 id="titre-apropos">À propos</h2>
+    <div class="ligne-valeur"><span>Version installée</span><b>{{ version }}</b></div>
+    <p class="texte-2">Les autres réglages (profil, clé API Claude, vocabulaire, zone de vacances, mises à jour) arriveront avec les prochains lots.</p>
+    <a href="/charte">Voir la charte visuelle</a>
+  </section>
+</div>
+{% endblock %}

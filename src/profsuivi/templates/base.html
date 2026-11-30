@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}{{ ecran.titre if ecran else "Accueil" }}{% endblock %} · ProfSuivi</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/profsuivi.css?v={{ version }}">
+<script src="/static/js/htmx.min.js" defer></script>
+<script src="/static/js/app.js?v={{ version }}" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="barre-mobile">
+  <span class="logo">ProfSuivi</span>
+  <button type="button" class="bouton-menu" aria-controls="menu" aria-expanded="false" data-bascule-menu>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    Menu
+  </button>
+</header>
+<div class="voile" data-fermer-menu hidden></div>
+
+<div class="cadre">
+  <nav id="menu" class="menu" aria-label="Menu principal">
+    <a class="logo" href="/">ProfSuivi</a>
+    {% for e in navigation %}
+    <a href="{{ e.chemin }}" class="menu-lien{% if est_actif(e, chemin) %} actif" aria-current="page{% endif %}">{{ e.titre }}</a>
+    {% endfor %}
+    <div class="menu-espace"></div>
+    <a href="{{ ecran_parametres.chemin }}" class="menu-lien{% if est_actif(ecran_parametres, chemin) %} actif" aria-current="page{% endif %}">{{ ecran_parametres.titre }}</a>
+    <button type="button" class="menu-nouvelle-annee" disabled aria-describedby="aide-nouvelle-annee">Démarrer une nouvelle année</button>
+    <span id="aide-nouvelle-annee" class="menu-aide">Disponible au lot {{ lot_nouvelle_annee }}</span>
+  </nav>
+
+  <main id="contenu" class="contenu" tabindex="-1">
+    {% block contenu %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>
