@@ -332,3 +332,114 @@ a.alerte:hover { text-decoration: none; box-shadow: 0 0 0 1px var(--gris-bordure
 .nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
 .nuance { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .nuance-pastille { flex: 0 0 auto; width: 32px; height: 32px; border-radius: var(--rayon); }
+
+/* ---------- Utilitaires ---------- */
+
+.petit { font-size: 13px; }
+.bloc { display: block; }
+.aide { font-size: 13px; color: var(--texte-2); }
+.badge { white-space: nowrap; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; align-items: start; }
+.grille-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; align-items: start; }
+.titre-carte { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.titre-carte label { cursor: pointer; }
+
+/* Erreurs de saisie et état de l'enregistrement automatique */
+.erreur-champ { margin: 0; font-size: 13px; font-weight: 600; color: var(--rouge-fonce); }
+.champ input[aria-invalid="true"], .champ select[aria-invalid="true"] { border-color: var(--rouge); }
+.champ textarea { line-height: 1.5; }
+.etat { font-size: 13px; font-weight: 400; color: var(--texte-2); }
+.etat--ok { font-weight: 600; color: var(--vert-fonce); }
+.etat--erreur { font-weight: 600; color: var(--rouge-fonce); }
+
+/* Variantes de boutons */
+.bouton--contour { background: var(--carte); color: var(--bleu); border-color: var(--bleu); }
+.bouton--contour:hover { background: var(--bleu-pale); color: var(--bleu-fonce); }
+.bouton--grand { min-height: 48px; padding: 0 22px; border-radius: 10px; }
+.bouton--petit { padding: 0 14px; font-size: 13px; }
+.bouton--danger { background: var(--carte); color: var(--rouge-fonce); border-color: #E3B3AF; }
+.bouton--danger:hover { background: var(--rouge-pale); color: var(--rouge-fonce); }
+.bouton--lien-danger {
+  min-height: var(--hauteur-tactile); padding: 0;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--rouge-fonce);
+  background: none; border: none; text-decoration: underline; cursor: pointer;
+}
+
+/* ---------- Assistant de démarrage ---------- */
+
+.demarrage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 40px 24px; }
+.demarrage-entete {
+  width: 100%; max-width: 860px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  font-size: 14px;
+}
+.logo-texte { font-family: var(--police-titre); font-size: 22px; font-weight: 700; }
+.demarrage-carte {
+  width: 100%; max-width: 860px;
+  display: flex; flex-direction: column; gap: 28px;
+  padding: 32px; background: var(--carte); border-radius: var(--rayon-carte);
+}
+.demarrage-carte:focus { outline: none; }
+.demarrage-carte h1 { margin: 0; font-size: 26px; }
+.intro-etape { display: flex; flex-direction: column; gap: 6px; }
+.etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.etape { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500; color: var(--texte-2); }
+.etape-barre { height: 6px; border-radius: 3px; background: var(--gris-piste); }
+.etape--faite, .etape--courante { color: var(--texte); }
+.etape--faite .etape-barre, .etape--courante .etape-barre { background: var(--bleu); }
+.etape--courante { font-weight: 700; }
+.liste-elements { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.element {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px; border: 1px solid var(--gris-piste); border-radius: var(--rayon-tuile);
+}
+.formulaire-ajout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; align-items: end; }
+.pied-assistant { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--gris-ligne); }
+.recapitulatif { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: var(--fond); border-radius: var(--rayon-tuile); }
+@media (max-width: 599px) {
+  .demarrage { padding: 20px 16px; }
+  .demarrage-carte { gap: 22px; padding: 20px; }
+  .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+}
+
+/* ---------- Établissements ---------- */
+
+.deux-colonnes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.colonne-liste { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.colonne-fiche { flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.carte-etab {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 16px; background: var(--carte); color: var(--texte);
+  border: 2px solid transparent; border-radius: 14px;
+}
+.carte-etab:hover { color: var(--texte); text-decoration: none; border-color: var(--gris-bordure); }
+.carte-etab.choisi { border-color: var(--bleu); }
+.carte-etab-haut { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
+.carte--compacte { gap: 10px; padding: 16px; border-radius: 14px; }
+.entete-fiche { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.titre-fiche { font-family: var(--police-titre); font-size: 22px; font-weight: 700; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; }
+.tuile { display: flex; flex-direction: column; gap: 2px; padding: 12px; background: var(--fond); border-radius: 10px; font-size: 14px; }
+.tuile-libelle { font-size: 12px; color: var(--texte-2); }
+.badge--statut-en-cours { background: #DDF3F0; color: var(--vert-fonce); }
+.badge--statut-a-venir { background: var(--bleu-pale); color: var(--bleu-fonce); }
+.badge--statut-termine { background: var(--gris-ligne); color: #4A4F5A; }
+.ligne--haut { align-items: flex-start; }
+.ligne--lien { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: var(--rayon); color: var(--texte); }
+.ligne--lien:hover { background: var(--fond); color: var(--texte); text-decoration: none; }
+.details-modifier summary {
+  display: flex; align-items: center; min-height: var(--hauteur-tactile);
+  font-size: 14px; font-weight: 600; color: var(--bleu);
+  list-style: none; cursor: pointer;
+}
+.details-modifier summary::-webkit-details-marker { display: none; }
+.details-modifier[open] {
+  flex: 1 1 100%;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 4px 16px 12px; background: var(--fond); border-radius: var(--rayon-tuile);
+}
+.zone-danger { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 0; }
+.valeur-fixe { display: flex; align-items: center; min-height: var(--hauteur-tactile); font-size: 14px; font-weight: 400; }
+/* Dans une ligne « texte + badge ou actions », le texte prend la place et le badge reste à droite. */
+.ligne > :first-child:not(:only-child) { flex: 1 1 0; min-width: min(220px, 100%); }
+.champ input:disabled, .champ select:disabled, .champ textarea:disabled { background: var(--fond); color: var(--texte-2); cursor: not-allowed; }

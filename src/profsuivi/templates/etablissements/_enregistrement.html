@@ -1,0 +1,4 @@
+{# Réponse de l'enregistrement automatique : l'état, puis l'en-tête et la carte de liste mis à jour. #}
+{% if erreur %}<span class="etat etat--erreur">{{ erreur }}</span>{% else %}<span class="etat etat--ok">Enregistré à {{ maintenant | heure }}</span>{% endif %}
+{% include "etablissements/_entete.html" %}
+{% include "etablissements/_element_liste.html" %}

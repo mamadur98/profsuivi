@@ -4,7 +4,7 @@ Application de suivi pour les enseignants, qui tourne **sur ton ordinateur** et 
 
 Elle sert à suivre ta progression dans le référentiel, tes heures de cours (faites et prévues) et ton cahier de textes. Elle range aussi tes séances déjà préparées et, avec une clé API Claude, génère des exercices, des contrôles et des fiches d'activité à partir de tes cours.
 
-> **État actuel : lot 1 (socle).** Le menu, la charte visuelle, la base de données ainsi que la sauvegarde et la restauration sont en place. Les écrans arrivent lot par lot.
+> **État actuel : lot 2.** Le socle (menu, charte, base de données, sauvegarde et restauration), l'assistant de démarrage et l'écran Établissements sont en place. Les autres écrans arrivent lot par lot.
 
 ## Ouvrir ProfSuivi
 

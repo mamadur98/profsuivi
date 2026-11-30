@@ -7,11 +7,8 @@
   </div>
 </header>
 
-{% if message %}
-<div class="alerte alerte--succes" role="status">
-  <span class="alerte-titre">{{ message[0] }}</span>
-  <span>{{ message[1] }}{% if auto %} Tes données d'avant ont été gardées dans la sauvegarde automatique <code class="chemin">{{ auto }}</code>.{% endif %}</span>
-</div>
+{% if auto %}
+<p class="texte-2">Tes données d'avant ont été gardées dans la sauvegarde automatique <code class="chemin">{{ auto }}</code>.</p>
 {% endif %}
 {% if erreur %}
 <div class="alerte alerte--erreur" role="alert">
@@ -19,6 +16,23 @@
   <span>{{ erreur }}</span>
 </div>
 {% endif %}
+
+<form method="post" action="/parametres/profil" class="carte" aria-labelledby="titre-profil" novalidate>
+  <h2 id="titre-profil">Profil</h2>
+  <div class="grille-2">
+    <label class="champ">Ton nom
+      <input name="nom" value="{{ profil.nom }}" autocomplete="name"{% if erreurs.nom %} aria-invalid="true"{% endif %}>
+      {% if erreurs.nom %}<span class="erreur-champ">{{ erreurs.nom }}</span>{% endif %}
+    </label>
+    <label class="champ">Ta matière
+      <input name="matiere" value="{{ profil.matiere }}"{% if erreurs.matiere %} aria-invalid="true"{% endif %}>
+      {% if erreurs.matiere %}<span class="erreur-champ">{{ erreurs.matiere }}</span>{% endif %}
+    </label>
+  </div>
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal">Enregistrer le profil</button>
+  </div>
+</form>
 
 <div class="grille">
   <section class="carte" aria-labelledby="titre-export">
@@ -80,7 +94,7 @@
   <section class="carte" aria-labelledby="titre-apropos">
     <h2 id="titre-apropos">À propos</h2>
     <div class="ligne-valeur"><span>Version installée</span><b>{{ version }}</b></div>
-    <p class="texte-2">Les autres réglages (profil, clé API Claude, vocabulaire, zone de vacances, mises à jour) arriveront avec les prochains lots.</p>
+    <p class="texte-2">Les autres réglages (clé API Claude, vocabulaire, zone de vacances, mises à jour) arriveront avec les prochains lots.</p>
     <a href="/charte">Voir la charte visuelle</a>
   </section>
 </div>

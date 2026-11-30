@@ -1,0 +1,39 @@
+{% extends "demarrage/cadre.html" %}
+{% block etape %}
+<div class="intro-etape">
+  <h1>Référentiel et cours</h1>
+  <p class="texte-2">Cette dernière étape peut attendre : tu importeras ton référentiel et tes cours depuis leurs écrans, dès qu'ils seront prêts.</p>
+</div>
+
+<div class="lignes">
+  <div class="ligne">
+    <div>
+      <b>Référentiel</b>
+      <div class="texte-2 petit">Le référentiel Bac Pro AGOrA sera fourni, et tu pourras en importer un autre. Depuis l'écran Suivi du référentiel (lot 3).</div>
+    </div>
+    <span class="badge badge--lot">Plus tard</span>
+  </div>
+  <div class="ligne">
+    <div>
+      <b>Tes cours</b>
+      <div class="texte-2 petit">Fichiers Word, PDF ou PowerPoint, depuis la Bibliothèque de cours (lot 7).</div>
+    </div>
+    <span class="badge badge--lot">Plus tard</span>
+  </div>
+</div>
+
+<section class="recapitulatif" aria-labelledby="titre-recap">
+  <h2 id="titre-recap">Récapitulatif</h2>
+  <div class="ligne-valeur"><span>Profil</span><b>{{ profil.nom }} · {{ profil.matiere }}</b></div>
+  <div class="ligne-valeur"><span>Année scolaire</span><b>{{ annee.libelle }}</b></div>
+  <div class="ligne-valeur"><span>Établissements</span><b>{{ fiches | map(attribute="etab.nom") | join(", ") }}</b></div>
+  <div class="ligne-valeur"><span>Classes</span><b>{{ classes | map(attribute="nom") | join(", ") }}</b></div>
+</section>
+
+<form method="post" action="/demarrage/terminer">
+  <div class="pied-assistant">
+    <a class="bouton bouton--secondaire bouton--grand" href="/demarrage/classes">Retour</a>
+    <button type="submit" class="bouton bouton--principal bouton--grand">Terminer</button>
+  </div>
+</form>
+{% endblock %}

@@ -6,17 +6,5 @@
     <h1>{{ ecran.titre }}</h1>
   </div>
 </header>
-
-{% block avant %}{% endblock %}
-
-<section class="carte" aria-labelledby="titre-a-venir">
-  <span class="badge badge--lot">Lot {{ ecran.lot }}</span>
-  <h2 id="titre-a-venir">Cet écran sera construit au lot {{ ecran.lot }}</h2>
-  <p class="texte-2">{{ ecran.resume }}</p>
-  {% if ecran.contenu %}
-  <ul class="liste-puces">
-    {% for ligne in ecran.contenu %}<li>{{ ligne }}</li>{% endfor %}
-  </ul>
-  {% endif %}
-</section>
+{% include "_a_venir_carte.html" %}
 {% endblock %}

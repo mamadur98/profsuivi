@@ -10,6 +10,7 @@ class Ecran:
     lot: int
     resume: str
     contenu: tuple[str, ...] = ()
+    construit: bool = False  # False : l'écran affiche « à venir, lot N »
 
 
 ECRANS: tuple[Ecran, ...] = (
@@ -120,6 +121,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Contacts utiles et infos pratiques",
             "Assistant de démarrage au premier lancement",
         ),
+        construit=True,
     ),
 )
 
@@ -127,7 +129,8 @@ PARAMETRES = Ecran(
     "/parametres",
     "Paramètres",
     1,
-    "Sauvegarde, restauration et informations sur l'application.",
+    "Profil, sauvegarde, restauration et informations sur l'application.",
+    construit=True,
 )
 
 LOT_NOUVELLE_ANNEE = 10

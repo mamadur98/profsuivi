@@ -6,11 +6,13 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import NOM_APPLICATION, __version__, config
-from .routes import pages, parametres, systeme
+from .dependances import DemarrageRequis
+from .routes import demarrage, etablissements, pages, parametres, systeme
 from .securite import ProtectionLocale
 from .services.sauvegarde import ouvrir_base_avec_sauvegarde
 from .web import page
@@ -35,6 +37,10 @@ async def _erreur_http(request: Request, exc: StarletteHTTPException):
     return await http_exception_handler(request, exc)
 
 
+async def _vers_demarrage(request: Request, exc: DemarrageRequis):
+    return RedirectResponse("/demarrage", status_code=303)
+
+
 def creer_application(dossier_donnees: Path | None = None) -> FastAPI:
     """Prépare le dossier de données, ouvre la base (migrée si besoin) et monte les écrans."""
     emplacements = config.preparer(dossier_donnees)
@@ -54,7 +60,15 @@ def creer_application(dossier_donnees: Path | None = None) -> FastAPI:
     app.state.moteur = moteur
     app.add_middleware(ProtectionLocale)
     app.mount("/static", StaticFiles(directory=DOSSIER_STATIQUE), name="static")
-    for module in (systeme, pages, parametres):
-        app.include_router(module.router)
+    for routeur in (
+        systeme.router,
+        pages.router,
+        pages.libre,
+        demarrage.router,
+        etablissements.router,
+        parametres.router,
+    ):
+        app.include_router(routeur)
     app.add_exception_handler(StarletteHTTPException, _erreur_http)
+    app.add_exception_handler(DemarrageRequis, _vers_demarrage)
     return app

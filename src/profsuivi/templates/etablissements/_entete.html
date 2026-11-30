@@ -1,0 +1,20 @@
+{# En-tête de la fiche : nom, période, statut, résumé et liens. Variables : choisi, fiche, oob. #}
+<section id="entete-etab" class="carte" aria-labelledby="titre-fiche"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="entete-fiche">
+    <div>
+      <h2 id="titre-fiche" class="titre-fiche">{{ choisi.nom }}</h2>
+      <div class="texte-2">{{ fiche.ville_periode }}</div>
+    </div>
+    <span class="badge badge--statut-{{ fiche.statut.code }}">{{ fiche.statut.libelle }}</span>
+  </div>
+  <div class="tuiles">
+    <div class="tuile"><span class="tuile-libelle">Classes</span><b>{{ fiche.resume.classes }}</b></div>
+    <div class="tuile"><span class="tuile-libelle">Groupes</span><b>{{ fiche.resume.groupes }}</b></div>
+    <div class="tuile"><span class="tuile-libelle">Salles</span><b>{{ fiche.resume.salles }}</b></div>
+  </div>
+  <div class="actions">
+    <a class="bouton bouton--secondaire bouton--petit" href="/emploi-du-temps">Emploi du temps</a>
+    <a class="bouton bouton--secondaire bouton--petit" href="/calendrier">Calendrier et PFMP</a>
+    <a class="bouton bouton--secondaire bouton--petit" href="/referentiel">Suivi</a>
+  </div>
+</section>

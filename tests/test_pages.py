@@ -12,7 +12,7 @@ TOUS_LES_ECRANS = [*ECRANS, PARAMETRES]
 def test_chaque_ecran_s_affiche_avec_son_lien_actif(client, ecran):
     reponse = client.get(ecran.chemin)
     assert reponse.status_code == 200
-    assert f"<h1>{html.escape(ecran.titre)}</h1>" in reponse.text
+    assert f"<title>{html.escape(ecran.titre)} · ProfSuivi</title>" in reponse.text
     assert f'href="{ecran.chemin}" class="menu-lien actif" aria-current="page"' in reponse.text
     assert reponse.text.count('aria-current="page"') == 1
 
@@ -33,8 +33,15 @@ def test_ecran_a_venir_annonce_son_lot(client):
     assert "Cet écran sera construit au lot 3" in texte
 
 
-def test_tableau_de_bord_montre_le_dossier_de_donnees(client, dossier_donnees):
-    assert str(dossier_donnees.resolve()) in client.get("/").text
+def test_tableau_de_bord_salue_et_liste_les_etablissements(client):
+    texte = client.get("/").text
+    assert "<h1>Bonjour Camille Exemple</h1>" in texte
+    assert "Année 2026-2027" in texte
+    assert "Lycée Exemple" in texte
+
+
+def test_parametres_montre_le_dossier_de_donnees(client, dossier_donnees):
+    assert str(dossier_donnees.resolve()) in client.get("/parametres").text
 
 
 def test_charte(client):

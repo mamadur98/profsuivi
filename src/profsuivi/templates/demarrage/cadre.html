@@ -1,0 +1,23 @@
+{% extends "squelette.html" %}
+{% block titre %}Démarrage{% endblock %}
+{% block corps %}
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="demarrage">
+  <header class="demarrage-entete">
+    <span class="logo-texte">ProfSuivi</span>
+    <a href="/parametres">J'ai déjà une sauvegarde à restaurer</a>
+  </header>
+
+  <main id="contenu" class="demarrage-carte" tabindex="-1">
+    <ol class="etapes" aria-label="Étapes de l'assistant">
+      {% for code, libelle in etapes %}
+      <li class="etape{% if loop.index0 < rang %} etape--faite{% elif loop.index0 == rang %} etape--courante{% endif %}"{% if loop.index0 == rang %} aria-current="step"{% endif %}>
+        <span class="etape-barre" aria-hidden="true"></span>
+        <span>{{ loop.index }} · {{ libelle }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% block etape %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

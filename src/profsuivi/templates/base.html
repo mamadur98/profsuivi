@@ -1,15 +1,5 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titre %}{{ ecran.titre if ecran else "Accueil" }}{% endblock %} · ProfSuivi</title>
-<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/css/profsuivi.css?v={{ version }}">
-<script src="/static/js/htmx.min.js" defer></script>
-<script src="/static/js/app.js?v={{ version }}" defer></script>
-</head>
-<body>
+{% extends "squelette.html" %}
+{% block corps %}
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
 <header class="barre-mobile">
@@ -34,8 +24,13 @@
   </nav>
 
   <main id="contenu" class="contenu" tabindex="-1">
+    {% if flash %}
+    <div class="alerte alerte--succes" role="status">
+      <span class="alerte-titre">{{ flash[0] }}</span>
+      {% if flash[1] %}<span>{{ flash[1] }}</span>{% endif %}
+    </div>
+    {% endif %}
     {% block contenu %}{% endblock %}
   </main>
 </div>
-</body>
-</html>
+{% endblock %}

@@ -1,15 +1,22 @@
-"""Écran Paramètres : sauvegarde, restauration, emplacement des données, version."""
+"""Écran Paramètres : profil, sauvegarde, restauration, emplacement des données, version.
+
+Accessible même avant la fin de l'assistant de démarrage (pour restaurer une sauvegarde).
+"""
 
 import shutil
 from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from sqlmodel import Session
 from starlette.background import BackgroundTask
 
+from ..db import obtenir_session
 from ..navigation import PARAMETRES
+from ..services.annee import enregistrer_profil, lire_profil
+from ..services.erreurs import ErreursSaisie
 from ..services.explorateur import ouvrir_dans_explorateur
 from ..services.sauvegarde import (
     GARDER_AUTOMATIQUES,
@@ -22,16 +29,20 @@ from ..web import page
 
 router = APIRouter(prefix="/parametres", include_in_schema=False)
 
-MESSAGES = {
-    "restauration_ok": (
-        "Sauvegarde restaurée",
-        "Tes données ont été remplacées par celles de la sauvegarde.",
-    ),
-}
 
-
-def _afficher(request: Request, *, erreur: str | None = None, message=None, auto: str | None = None, status_code: int = 200):
+def _afficher(
+    request: Request,
+    *,
+    erreur: str | None = None,
+    auto: str | None = None,
+    profil: dict | None = None,
+    erreurs: dict | None = None,
+    status_code: int = 200,
+):
     emplacements = request.app.state.emplacements
+    if profil is None:
+        with Session(request.app.state.moteur) as session:
+            profil = lire_profil(session)
     return page(
         request,
         "parametres.html",
@@ -41,16 +52,32 @@ def _afficher(request: Request, *, erreur: str | None = None, message=None, auto
             "sauvegardes": lister_sauvegardes(emplacements),
             "garder": GARDER_AUTOMATIQUES,
             "erreur": erreur,
-            "message": message,
             "auto": auto,
+            "profil": profil,
+            "erreurs": erreurs or {},
         },
         status_code=status_code,
     )
 
 
 @router.get("", response_class=HTMLResponse)
-def parametres(request: Request, message: str | None = None, auto: str | None = None) -> HTMLResponse:
-    return _afficher(request, message=MESSAGES.get(message or ""), auto=auto)
+def parametres(request: Request, auto: str | None = None) -> HTMLResponse:
+    return _afficher(request, auto=auto)
+
+
+@router.post("/profil", response_class=HTMLResponse)
+def enregistrer_le_profil(
+    request: Request,
+    nom: str = Form(""),
+    matiere: str = Form(""),
+    session: Session = Depends(obtenir_session),
+):
+    try:
+        enregistrer_profil(session, nom, matiere)
+    except ErreursSaisie as erreur:
+        profil = {"nom": nom, "matiere": matiere}
+        return _afficher(request, profil=profil, erreurs=erreur.erreurs, status_code=400)
+    return RedirectResponse("/parametres?ok=profil_enregistre", status_code=303)
 
 
 @router.post("/sauvegarde")
@@ -91,7 +118,7 @@ def restaurer_sauvegarde(
         recu.unlink(missing_ok=True)
     request.app.state.moteur = resultat.moteur
     return RedirectResponse(
-        f"/parametres?message=restauration_ok&auto={quote(resultat.sauvegarde_auto.name)}",
+        f"/parametres?ok=restauration_ok&auto={quote(resultat.sauvegarde_auto.name)}",
         status_code=303,
     )
 

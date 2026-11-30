@@ -1,39 +1,28 @@
-"""Rendu des pages HTML (gabarits Jinja2)."""
+"""Rendu des pages HTML (gabarits Jinja2) et messages de confirmation."""
 
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from . import __version__
+from . import __version__, format_fr
 from .navigation import ECRANS, LOT_NOUVELLE_ANNEE, PARAMETRES, est_actif
 
 DOSSIER_GABARITS = Path(__file__).resolve().parent / "templates"
 
-MOIS_COURTS = (
-    "janv.", "févr.", "mars", "avr.", "mai", "juin",
-    "juil.", "août", "sept.", "oct.", "nov.", "déc.",
-)  # fmt: skip
-
-
-def date_fr(moment: datetime) -> str:
-    """« 30 nov. 2026 à 16 h 05 »."""
-    return f"{moment.day} {MOIS_COURTS[moment.month - 1]} {moment.year} à {moment.hour} h {moment.minute:02d}"
-
-
-def taille_lisible(octets: int) -> str:
-    """« 512 octets », « 1,4 Mo »…"""
-    if octets < 1024:
-        return f"{octets} octets"
-    valeur = octets / 1024
-    for unite in ("Ko", "Mo", "Go"):
-        if valeur < 1024 or unite == "Go":
-            break
-        valeur /= 1024
-    return f"{valeur:.1f} {unite}".replace(".", ",")
-
+# Messages affichés après une action, choisis par le paramètre « ?ok=… » de l'adresse.
+MESSAGES: dict[str, tuple[str, str]] = {
+    "restauration_ok": ("Sauvegarde restaurée", "Tes données ont été remplacées par celles de la sauvegarde."),
+    "profil_enregistre": ("Profil enregistré", ""),
+    "demarrage_termine": ("C'est prêt !", "Ton année est configurée. Les autres écrans arrivent au fil des lots."),
+    "etablissement_ajoute": ("Établissement ajouté", "Complète sa fiche : période, classes, contacts, infos pratiques."),
+    "etablissement_supprime": ("Établissement supprimé", ""),
+    "classe_ajoutee": ("Classe ajoutée", ""),
+    "classe_modifiee": ("Classe modifiée", ""),
+    "classe_supprimee": ("Classe supprimée", ""),
+    "enregistre": ("Modifications enregistrées", ""),
+}
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
 gabarits.env.globals.update(
@@ -43,13 +32,20 @@ gabarits.env.globals.update(
     version=__version__,
     est_actif=est_actif,
 )
-gabarits.env.filters.update(date_fr=date_fr, taille=taille_lisible)
+gabarits.env.filters.update(
+    date_fr=format_fr.date_heure,
+    jour=format_fr.jour,
+    heure=format_fr.heure,
+    taille=format_fr.taille,
+)
 
 
 def page(request: Request, gabarit: str, contexte: dict[str, Any] | None = None, status_code: int = 200):
-    return gabarits.TemplateResponse(
-        request,
-        gabarit,
-        {"chemin": request.url.path, **(contexte or {})},
-        status_code=status_code,
-    )
+    complet = {
+        "chemin": request.url.path,
+        "flash": MESSAGES.get(request.query_params.get("ok", "")),
+        "erreurs": {},
+        "valeurs": {},
+        **(contexte or {}),
+    }
+    return gabarits.TemplateResponse(request, gabarit, complet, status_code=status_code)

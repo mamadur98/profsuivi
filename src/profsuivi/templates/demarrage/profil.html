@@ -1,0 +1,29 @@
+{% extends "demarrage/cadre.html" %}
+{% block etape %}
+<div class="intro-etape">
+  <h1>Bienvenue dans ProfSuivi</h1>
+  <p class="texte-2">Quelques informations pour commencer. Tu pourras tout modifier plus tard.</p>
+</div>
+
+<form method="post" action="/demarrage/profil" class="pile" novalidate>
+  <div class="grille-3">
+    <label class="champ">Ton nom
+      <input name="nom" value="{{ valeurs.nom }}" autocomplete="name" placeholder="Prénom Nom"{% if erreurs.nom %} aria-invalid="true"{% endif %}>
+      {% if erreurs.nom %}<span class="erreur-champ">{{ erreurs.nom }}</span>{% endif %}
+    </label>
+    <label class="champ">Ta matière
+      <input name="matiere" value="{{ valeurs.matiere }}" placeholder="Ex. : Économie-gestion"{% if erreurs.matiere %} aria-invalid="true"{% endif %}>
+      {% if erreurs.matiere %}<span class="erreur-champ">{{ erreurs.matiere }}</span>{% endif %}
+    </label>
+    <label class="champ">Année scolaire
+      <input name="annee" value="{{ valeurs.annee }}" inputmode="numeric" placeholder="2026-2027"{% if erreurs.annee %} aria-invalid="true"{% endif %}>
+      {% if erreurs.annee %}<span class="erreur-champ">{{ erreurs.annee }}</span>{% endif %}
+    </label>
+  </div>
+
+  <div class="pied-assistant">
+    <span></span>
+    <button type="submit" class="bouton bouton--principal bouton--grand">Suivant : mes établissements</button>
+  </div>
+</form>
+{% endblock %}

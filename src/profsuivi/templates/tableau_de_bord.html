@@ -1,12 +1,33 @@
-{% extends "a_venir.html" %}
-{% block avant %}
-<section class="carte" aria-labelledby="titre-bienvenue">
-  <h2 id="titre-bienvenue">Bienvenue dans ProfSuivi</h2>
-  <p>Le socle de l'application est en place : menu, charte visuelle, base de données, sauvegarde et restauration.</p>
-  <p class="texte-2">Tes données sont enregistrées dans <code class="chemin">{{ emplacements.racine }}</code>, à part du code de l'application. Une mise à jour n'y touchera jamais.</p>
-  <div class="actions">
-    <a class="bouton bouton--principal" href="/parametres">Sauvegarde et paramètres</a>
-    <a class="bouton bouton--secondaire" href="/charte">Voir la charte visuelle</a>
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Année {{ annee.libelle }}{% if principale %} · {{ principale.etab.nom }} · {{ principale.periode }}{% endif %}</div>
+    <h1>Bonjour{% if profil.nom %} {{ profil.nom }}{% endif %}</h1>
   </div>
+</header>
+
+<section class="carte" aria-labelledby="titre-mes-etablissements">
+  <div class="titre-carte">
+    <h2 id="titre-mes-etablissements">Tes établissements</h2>
+    <a href="/etablissements">Gérer</a>
+  </div>
+  {% if fiches %}
+  <div class="lignes">
+    {% for f in fiches %}
+    <a class="ligne ligne--lien" href="/etablissements/{{ f.etab.id }}">
+      <span>
+        <b>{{ f.etab.nom }}</b> · {{ f.resume.classes }}
+        <span class="texte-2 petit bloc">{{ f.ville_periode }}</span>
+      </span>
+      <span class="badge badge--statut-{{ f.statut.code }}">{{ f.statut.libelle }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="texte-2">Aucun établissement pour l'instant. <a href="/etablissements">Ajoute ton premier établissement.</a></p>
+  {% endif %}
 </section>
+
+{% include "_a_venir_carte.html" %}
 {% endblock %}

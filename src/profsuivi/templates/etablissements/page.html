@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Les établissements où tu enseignes · année {{ annee.libelle }}</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+</header>
+
+<div class="deux-colonnes">
+  <section class="colonne-liste" aria-label="Liste des établissements">
+    {% for f in fiches %}{% include "etablissements/_element_liste.html" %}{% endfor %}
+
+    <form method="post" action="/etablissements" class="carte carte--compacte" novalidate>
+      <label class="champ">Nouvel établissement
+        <input name="nom" value="{{ valeurs.ajout_nom or '' }}" placeholder="Lycée …"{% if erreurs.ajout %} aria-invalid="true"{% endif %}>
+        {% if erreurs.ajout %}<span class="erreur-champ">{{ erreurs.ajout }}</span>{% endif %}
+      </label>
+      <button type="submit" class="bouton bouton--principal">+ Ajouter</button>
+    </form>
+  </section>
+
+  <div class="colonne-fiche">
+  {% if choisi %}
+    {% include "etablissements/_entete.html" %}
+
+    {# --- Nom, ville et période : enregistrement automatique --- #}
+    {% set url_enregistrer = "/etablissements/" ~ choisi.id ~ "/enregistrer" %}
+    <section class="carte" aria-labelledby="titre-periode">
+      <div class="titre-carte">
+        <h2 id="titre-periode">Nom, ville et période</h2>
+        <span id="etat-fiche" class="etat" aria-live="polite">
+          {%- if erreurs.identite or erreurs.periode %}<span class="etat etat--erreur">{{ erreurs.identite or erreurs.periode }}</span>{% else %}Enregistrement automatique{% endif -%}
+        </span>
+      </div>
+      <form method="post" action="{{ url_enregistrer }}" class="grille-2"
+            hx-post="{{ url_enregistrer }}" hx-trigger="change, input delay:800ms, submit" hx-target="#etat-fiche">
+        <input type="hidden" name="section" value="identite">
+        <label class="champ">Nom de l'établissement<input name="nom" value="{{ choisi.nom }}"></label>
+        <label class="champ">Ville<input name="ville" value="{{ choisi.ville }}"></label>
+      </form>
+      <form method="post" action="{{ url_enregistrer }}" class="grille-2"
+            hx-post="{{ url_enregistrer }}" hx-trigger="change, submit" hx-target="#etat-fiche">
+        <input type="hidden" name="section" value="periode">
+        <label class="champ">Début du remplacement
+          <input type="date" name="date_debut" value="{{ choisi.date_debut or '' }}">
+        </label>
+        <label class="champ">Fin du remplacement
+          <input type="date" name="date_fin" id="date-fin" value="{{ choisi.date_fin or '' }}"{% if choisi.fin_inconnue %} disabled{% endif %}>
+        </label>
+        <label class="case">
+          <input type="checkbox" name="fin_inconnue" value="1" data-desactive="#date-fin"{% if choisi.fin_inconnue %} checked{% endif %}>
+          Fin pas encore connue
+        </label>
+      </form>
+      <p class="aide">Titulaire toute l'année ? Laisse les dates vides. Le statut (en cours, à venir, terminé) se calcule à partir de ces dates.</p>
+    </section>
+
+    {# --- Classes et groupes --- #}
+    <section id="classes" class="carte" aria-labelledby="titre-classes">
+      <h2 id="titre-classes">Classes et groupes</h2>
+      {% if choisi.classes %}
+      <div class="lignes">
+        {% for c in choisi.classes %}
+        <div class="ligne">
+          <div>
+            <b>{{ c.nom }}</b> ·
+            {% for g in c.groupes %}<span class="badge badge--groupe-{{ (loop.index0 % 2) + 1 }}">{{ g.nom }}</span> {% else %}<span class="texte-2">classe entière, sans groupes</span>{% endfor %}
+            {% if c.salles %}<div class="texte-2 petit">Salles : {{ c.salles }}</div>{% endif %}
+          </div>
+          <details class="details-modifier"{% if erreurs["classe_" ~ c.id] %} open{% endif %}>
+            <summary>Modifier</summary>
+            <form method="post" action="/etablissements/{{ choisi.id }}/classes/{{ c.id }}" class="pile" novalidate>
+              <label class="champ">Nom de la classe<input name="nom" value="{{ c.nom }}"></label>
+              <label class="champ">Groupes<input name="groupes" value="{{ texte_groupes_saisie(c) }}" placeholder="Ex. : P1, P2"></label>
+              <label class="champ">Salles<input name="salles" value="{{ c.salles }}" placeholder="Ex. : B12, B14"></label>
+              {% if erreurs["classe_" ~ c.id] %}<p class="erreur-champ" role="alert">{{ erreurs["classe_" ~ c.id] }}</p>{% endif %}
+              <div class="actions"><button type="submit" class="bouton bouton--principal">Enregistrer</button></div>
+            </form>
+            <form method="post" action="/etablissements/{{ choisi.id }}/classes/{{ c.id }}/supprimer" data-confirmer="Supprimer la classe {{ c.nom }} et ses groupes ?">
+              <button type="submit" class="bouton bouton--lien-danger">Supprimer la classe</button>
+            </form>
+          </details>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="texte-2">Aucune classe pour l'instant.</p>
+      {% endif %}
+
+      <form method="post" action="/etablissements/{{ choisi.id }}/classes" class="formulaire-ajout" novalidate>
+        <label class="champ">Nouvelle classe<input name="nom" value="{{ valeurs.classe_nom or '' }}" placeholder="Nom de la classe"{% if erreurs.ajout_classe %} aria-invalid="true"{% endif %}></label>
+        <label class="champ">Groupes (facultatif)<input name="groupes" value="{{ valeurs.classe_groupes or '' }}" placeholder="Ex. : P1, P2"></label>
+        <label class="champ">Salles (facultatif)<input name="salles" value="{{ valeurs.classe_salles or '' }}" placeholder="Ex. : B12, B14"></label>
+        <button type="submit" class="bouton bouton--contour">+ Ajouter</button>
+      </form>
+      {% if erreurs.ajout_classe %}<p class="erreur-champ" role="alert">{{ erreurs.ajout_classe }}</p>{% endif %}
+      <p class="aide">Sépare les groupes par des virgules. Laisse vide si tu as toujours la classe entière.</p>
+    </section>
+
+    {# --- Contacts utiles : enregistrement automatique --- #}
+    <form method="post" action="{{ url_enregistrer }}" class="carte" aria-labelledby="titre-contacts"
+          hx-post="{{ url_enregistrer }}" hx-trigger="change, input delay:800ms, submit" hx-target="#etat-contacts">
+      <input type="hidden" name="section" value="contacts">
+      <div class="titre-carte">
+        <h2 id="titre-contacts">Contacts utiles</h2>
+        <span id="etat-contacts" class="etat" aria-live="polite">Enregistrement automatique</span>
+      </div>
+      <div class="grille-2">
+        {% for code, libelle, aide in roles %}
+        <label class="champ">{{ libelle }}<input name="contact_{{ code }}" value="{{ contacts[code] }}" placeholder="{{ aide }}"></label>
+        {% endfor %}
+      </div>
+    </form>
+
+    {# --- Infos pratiques : enregistrement automatique --- #}
+    <form method="post" action="{{ url_enregistrer }}" class="carte" aria-labelledby="titre-infos"
+          hx-post="{{ url_enregistrer }}" hx-trigger="change, input delay:800ms, submit" hx-target="#etat-infos">
+      <input type="hidden" name="section" value="infos">
+      <div class="titre-carte">
+        <h2 id="titre-infos"><label for="infos-pratiques">Infos pratiques</label></h2>
+        <span id="etat-infos" class="etat" aria-live="polite">
+          {%- if erreurs.infos %}<span class="etat etat--erreur">{{ erreurs.infos }}</span>{% else %}Enregistrement automatique{% endif -%}
+        </span>
+      </div>
+      <div class="champ">
+        <textarea id="infos-pratiques" name="infos_pratiques" rows="6" placeholder="Horaires des sonneries, codes, clés, Wi-Fi, photocopieuse…">{{ choisi.infos_pratiques }}</textarea>
+      </div>
+    </form>
+
+    <form method="post" action="/etablissements/{{ choisi.id }}/supprimer" class="zone-danger"
+          data-confirmer="Supprimer {{ choisi.nom }} avec ses classes, groupes et contacts ? C'est définitif.">
+      <button type="submit" class="bouton bouton--danger">Supprimer cet établissement</button>
+      <span class="texte-2 petit">Ses classes, groupes et contacts seront aussi supprimés.</span>
+    </form>
+  {% else %}
+    <section class="carte">
+      <h2>Aucun établissement</h2>
+      <p class="texte-2">Ajoute ton premier établissement avec le formulaire « Nouvel établissement ».</p>
+    </section>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

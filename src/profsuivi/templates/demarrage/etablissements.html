@@ -1,0 +1,41 @@
+{% extends "demarrage/cadre.html" %}
+{% block etape %}
+<div class="intro-etape">
+  <h1>Tes établissements</h1>
+  <p class="texte-2">Ajoute les établissements où tu enseignes cette année. Tu pourras en ajouter d'autres à tout moment, et compléter leur fiche (dates, contacts, infos pratiques) depuis l'écran Établissements.</p>
+</div>
+
+{% if fiches %}
+<ul class="liste-elements">
+  {% for f in fiches %}
+  <li class="element">
+    <div>
+      <b>{{ f.etab.nom }}</b>
+      <div class="texte-2 petit">{{ f.etab.ville or "Ville non précisée" }} · {{ f.resume.classes }}</div>
+    </div>
+    <form method="post" action="/demarrage/etablissements/{{ f.etab.id }}/retirer" data-confirmer="Retirer {{ f.etab.nom }} (et ses classes) ?">
+      <button type="submit" class="bouton bouton--secondaire bouton--petit" aria-label="Retirer {{ f.etab.nom }}">Retirer</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form method="post" action="/demarrage/etablissements" class="pile" novalidate>
+  <div class="formulaire-ajout">
+    <label class="champ">Nom de l'établissement
+      <input name="nom" value="{{ valeurs.nom or '' }}" placeholder="Lycée …"{% if erreurs.nom %} aria-invalid="true"{% endif %}>
+    </label>
+    <label class="champ">Ville
+      <input name="ville" value="{{ valeurs.ville or '' }}" placeholder="Ville">
+    </label>
+    <button type="submit" name="action" value="ajouter" class="bouton bouton--contour">+ Ajouter</button>
+  </div>
+  {% if erreurs.nom %}<p class="erreur-champ" role="alert">{{ erreurs.nom }}</p>{% endif %}
+
+  <div class="pied-assistant">
+    <a class="bouton bouton--secondaire bouton--grand" href="/demarrage/profil">Retour</a>
+    <button type="submit" name="action" value="suivant" class="bouton bouton--principal bouton--grand">Suivant : mes classes</button>
+  </div>
+</form>
+{% endblock %}

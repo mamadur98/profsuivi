@@ -1,0 +1,9 @@
+{# Carte d'un établissement dans la liste de gauche. Variables : f (fiche), choisi, oob. #}
+{% set est_choisi = choisi and choisi.id == f.etab.id %}
+<a id="etab-{{ f.etab.id }}" href="/etablissements/{{ f.etab.id }}" class="carte-etab{% if est_choisi %} choisi{% endif %}"{% if est_choisi %} aria-current="true"{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
+  <span class="carte-etab-haut">
+    <b>{{ f.etab.nom }}</b>
+    <span class="badge badge--statut-{{ f.statut.code }}">{{ f.statut.libelle }}</span>
+  </span>
+  <span class="texte-2 petit">{{ f.resume.classes }}</span>
+</a>

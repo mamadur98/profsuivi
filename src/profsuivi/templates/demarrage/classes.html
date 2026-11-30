@@ -1,0 +1,57 @@
+{% extends "demarrage/cadre.html" %}
+{% block etape %}
+<div class="intro-etape">
+  <h1>Tes classes</h1>
+  <p class="texte-2">Pour chaque classe, indique ses groupes s'il y en a (par exemple « P1, P2 »). Sans groupe, la classe est suivie en classe entière.</p>
+</div>
+
+{% if classes %}
+<ul class="liste-elements">
+  {% for c in classes %}
+  <li class="element">
+    <div>
+      <b>{{ c.nom }}</b>
+      <div class="texte-2 petit">{{ c.etablissement.nom }} · {{ texte_groupes(c) }}</div>
+    </div>
+    <form method="post" action="/demarrage/classes/{{ c.id }}/retirer">
+      <button type="submit" class="bouton bouton--secondaire bouton--petit" aria-label="Retirer la classe {{ c.nom }}">Retirer</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form method="post" action="/demarrage/classes" class="pile" novalidate>
+  <div class="formulaire-ajout">
+    <label class="champ">Nom de la classe
+      <input name="nom" value="{{ valeurs.nom or '' }}" placeholder="Ex. : Terminale …"{% if erreurs.nom %} aria-invalid="true"{% endif %}>
+    </label>
+    <label class="champ">Groupes (facultatif)
+      <input name="groupes" value="{{ valeurs.groupes or '' }}" placeholder="Ex. : P1, P2"{% if erreurs.groupes %} aria-invalid="true"{% endif %}>
+    </label>
+    {% if fiches | length > 1 %}
+    <label class="champ">Établissement
+      <select name="etablissement_id">
+        {% for f in fiches %}
+        <option value="{{ f.etab.id }}"{% if valeurs.etablissement_id == f.etab.id %} selected{% endif %}>{{ f.etab.nom }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% elif fiches %}
+    <div class="champ">Établissement
+      <span class="valeur-fixe">{{ fiches[0].etab.nom }}</span>
+      <input type="hidden" name="etablissement_id" value="{{ fiches[0].etab.id }}">
+    </div>
+    {% endif %}
+    <button type="submit" name="action" value="ajouter" class="bouton bouton--contour">+ Ajouter</button>
+  </div>
+  {% for champ in ("nom", "groupes", "etablissement_id") %}
+  {% if erreurs[champ] %}<p class="erreur-champ" role="alert">{{ erreurs[champ] }}</p>{% endif %}
+  {% endfor %}
+
+  <div class="pied-assistant">
+    <a class="bouton bouton--secondaire bouton--grand" href="/demarrage/etablissements">Retour</a>
+    <button type="submit" name="action" value="suivant" class="bouton bouton--principal bouton--grand">Suivant : référentiel et cours</button>
+  </div>
+</form>
+{% endblock %}
