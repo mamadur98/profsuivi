@@ -1,0 +1,171 @@
+{
+  "format": "profsuivi-referentiel",
+  "version_format": 1,
+  "identifiant": "bac-pro-agora",
+  "nom": "Bac Pro AGOrA",
+  "intitule": "Assistance à la gestion des organisations et de leurs activités",
+  "niveau": "Baccalauréat professionnel, niveau 4",
+  "source": "Arrêté du 18 février 2020 portant création de la spécialité (JO du 3 mars 2020) ; fiche RNCP40705",
+  "blocs": [
+    {
+      "code": "BC1",
+      "intitule": "Gérer des relations avec les clients, les usagers et les adhérents",
+      "pole": "Pôle 1 · Gestion des relations avec les clients, les usagers et les adhérents",
+      "epreuve": {
+        "code": "E31",
+        "intitule": "Gestion des relations avec les clients, les usagers et les adhérents",
+        "forme": "CCF",
+        "coefficient": 4
+      },
+      "savoirs": [
+        {"domaine": "Gestion", "contenu": "La relation « client » dans les organisations ; les actions de promotion et de prospection ; la chaîne des documents liés aux ventes ; les ventes et les encaissements ; le suivi de la relation « client » ; les tableaux de bord « commerciaux »"},
+        {"domaine": "Juridique et économique", "contenu": "Les mentions obligatoires des documents liés aux ventes ou aux contributions volontaires ; la contractualisation de la relation « client »"},
+        {"domaine": "Communication et numérique", "contenu": "L'écoute active ; la communication « client » ; la gestion de l'information"},
+        {"domaine": "Rédactionnel", "contenu": "Le document professionnel ; le courrier de relance client"}
+      ],
+      "activites": [
+        {
+          "code": "1.1",
+          "intitule": "Préparation et prise en charge de la relation avec le client, l'usager ou l'adhérent",
+          "competences": [
+            {"code": "1.1.1", "intitule": "Identifier les caractéristiques de la demande"},
+            {"code": "1.1.2", "intitule": "Apporter une réponse adaptée à la demande"},
+            {"code": "1.1.3", "intitule": "Produire, dans un environnement numérique, des supports de communication adaptés (promotion, évènement)"},
+            {"code": "1.1.4", "intitule": "Assurer le suivi administratif des opérations de promotion et de prospection"}
+          ]
+        },
+        {
+          "code": "1.2",
+          "intitule": "Traitement des opérations administratives et de gestion liées aux relations avec le client, l'usager ou l'adhérent",
+          "competences": [
+            {"code": "1.2.1", "intitule": "Appliquer les procédures internes de traitement des relations « clients »"},
+            {"code": "1.2.2", "intitule": "Produire les documents liés au traitement des relations « clients » dans un environnement numérique"},
+            {"code": "1.2.3", "intitule": "Assurer le suivi des enregistrements des factures de vente et des encaissements à l'aide d'un progiciel dédié ou d'un PGI"},
+            {"code": "1.2.4", "intitule": "Assurer le suivi des relances clients"}
+          ]
+        },
+        {
+          "code": "1.3",
+          "intitule": "Actualisation du système d'information en lien avec le client, l'usager ou l'adhérent",
+          "competences": [
+            {"code": "1.3.1", "intitule": "Mettre à jour l'information"},
+            {"code": "1.3.2", "intitule": "Rendre compte des anomalies repérées lors de l'actualisation du système d'information"},
+            {"code": "1.3.3", "intitule": "Identifier et appliquer les moyens de protection et de sécurisation adaptés aux données enregistrées ou extraites"},
+            {"code": "1.3.4", "intitule": "Assurer la visibilité numérique de l'organisation (au travers des réseaux sociaux, du site internet, de blogs)"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BC2",
+      "intitule": "Organiser et suivre l'activité de production (de biens ou de services)",
+      "pole": "Pôle 2 · Organisation et suivi de l'activité de production (de biens ou de services)",
+      "epreuve": {
+        "code": "E2",
+        "intitule": "Étude de situations professionnelles liées à l'organisation et au suivi de l'activité de production",
+        "forme": "Écrit ponctuel, 3 h 30, sujet national",
+        "coefficient": 4
+      },
+      "activites": [
+        {
+          "code": "2.1",
+          "intitule": "Suivi administratif de l'activité de production",
+          "savoirs": [
+            {"domaine": "Gestion", "contenu": "L'approvisionnement et la gestion des stocks ; les fournisseurs et les règlements ; la chaîne des documents liés aux achats ; les achats ; les outils de planification des tâches ; la TVA"},
+            {"domaine": "Juridique et économique", "contenu": "Le cadre économique et réglementaire de l'activité productive de l'organisation"},
+            {"domaine": "Communication et numérique", "contenu": "La communication avec les fournisseurs et les partenaires ; la gestion de l'information ; les outils du travail collaboratif"},
+            {"domaine": "Écrits professionnels", "contenu": "La fiche de synthèse"}
+          ],
+          "competences": [
+            {"code": "2.1.1", "intitule": "Appliquer les procédures internes de gestion des approvisionnements et des stocks", "indicateurs": "Respect des procédures et des normes ; expression française adaptée aux relations administratives"},
+            {"code": "2.1.2", "intitule": "Assurer le suivi des enregistrements des factures d'achats à l'aide d'un progiciel dédié ou d'un PGI", "indicateurs": "Conformité des enregistrements"},
+            {"code": "2.1.3", "intitule": "Actualiser les bases de données internes nécessaires à l'activité de production", "indicateurs": "Pertinence et exactitude de l'information saisie dans le support adapté"},
+            {"code": "2.1.4", "intitule": "Prendre en compte les contraintes réglementaires liées à l'activité de production de l'organisation", "indicateurs": "Pertinence et exactitude de l'information saisie ; respect des procédures et des normes"},
+            {"code": "2.1.5", "intitule": "Mettre à disposition des plannings d'activité actualisés", "indicateurs": "Pertinence et exactitude de l'information saisie ; cohérence et fiabilité du planning"}
+          ]
+        },
+        {
+          "code": "2.2",
+          "intitule": "Suivi financier de l'activité de production",
+          "savoirs": [
+            {"domaine": "Gestion", "contenu": "Les fournisseurs et les règlements ; les documents liés aux achats ; les achats ; les décaissements ; la planification ; la TVA ; la trésorerie ; les notions d'amortissement et de provision ; le bilan et le compte de résultat"},
+            {"domaine": "Juridique et économique", "contenu": "Le cadre économique et réglementaire de l'activité productive"},
+            {"domaine": "Communication et numérique", "contenu": "La communication avec les fournisseurs et les partenaires ; la gestion de l'information ; les outils du travail collaboratif"},
+            {"domaine": "Écrits professionnels", "contenu": "Le courrier de réclamation à un fournisseur ; le courrier de sollicitation auprès d'une administration"}
+          ],
+          "competences": [
+            {"code": "2.2.1", "intitule": "Établir un état de rapprochement", "indicateurs": "Exactitude de l'état de rapprochement"},
+            {"code": "2.2.2", "intitule": "Appliquer les procédures en vigueur en matière de règlement des fournisseurs, sous-traitants et prestataires", "indicateurs": "Respect des procédures et des normes ; sécurisation des décaissements"},
+            {"code": "2.2.3", "intitule": "Assurer le suivi des enregistrements des mouvements de trésorerie à l'aide d'un progiciel dédié ou d'un PGI", "indicateurs": "Conformité des enregistrements"},
+            {"code": "2.2.4", "intitule": "Déterminer les éléments nécessaires à l'élaboration de la déclaration de TVA", "indicateurs": "Pertinence et exactitude des éléments retenus pour la déclaration de TVA"},
+            {"code": "2.2.5", "intitule": "Établir un état périodique de trésorerie", "indicateurs": "Exactitude de la situation de trésorerie"},
+            {"code": "2.2.6", "intitule": "Rendre compte de l'équilibre financier et de la situation économique de l'organisation", "indicateurs": "Pertinence de l'appréciation de la situation économique et financière de l'organisation"}
+          ]
+        },
+        {
+          "code": "2.3",
+          "intitule": "Gestion opérationnelle des espaces (physiques et virtuels) de travail",
+          "savoirs": [
+            {"domaine": "Gestion", "contenu": "L'approvisionnement et la gestion des stocks ; les outils de planification des tâches ; le maintien fonctionnel des espaces de travail hors production (ergonomie, signalétique, sécurité)"},
+            {"domaine": "Juridique et économique", "contenu": "Le cadre économique et réglementaire de l'activité productive ; le droit des contrats ; les données personnelles"},
+            {"domaine": "Communication et numérique", "contenu": "La communication avec les fournisseurs et les partenaires ; la gestion de l'information ; les outils du travail collaboratif ; les outils ou services de communication numérique ; le système d'information"},
+            {"domaine": "Écrits professionnels", "contenu": "Le compte rendu de réunion"}
+          ],
+          "competences": [
+            {"code": "2.3.1", "intitule": "Prendre en charge les activités support nécessaires au bon fonctionnement de l'organisation", "indicateurs": "Contrats de maintenance, abonnements, licences : qualité du suivi des contrats et des abonnements. Petites fournitures et consommables : optimisation du stock. Ressources physiques partagées : fiabilité des postes de travail et rationalité des espaces. Réunions en présentiel ou à distance : rationalité et réactivité dans la gestion des agendas ; efficacité dans l'organisation et le suivi de la réunion"},
+            {"code": "2.3.2", "intitule": "Actualiser et diffuser l'information interne sur le support adéquat", "indicateurs": "Respect des dispositions éthiques et réglementaires en matière de conservation et de diffusion de données ; adéquation des données diffusées par rapport aux attentes des acteurs internes"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BC3",
+      "intitule": "Administrer le personnel",
+      "pole": "Pôle 3 · Administration du personnel",
+      "epreuve": {
+        "code": "E32",
+        "intitule": "Administration du personnel",
+        "forme": "CCF",
+        "coefficient": 3
+      },
+      "savoirs": [
+        {"domaine": "Gestion", "contenu": "Le fonctionnement de l'organisation ; la gestion des agendas ; les budgets ; la gestion administrative de la formation ; le bulletin de paie ; les tableaux de bord sociaux"},
+        {"domaine": "Juridique et économique", "contenu": "Les règles élémentaires de sécurité informatique, de sauvegarde et de protection des données (RGPD) des personnels ; la législation sociale ; les accords collectifs et conventions collectives de travail"},
+        {"domaine": "Communication et numérique", "contenu": "Les normes et usages internes de présentation des documents destinés aux personnels et aux instances représentatives ; les règles légales de communication envers eux ; les outils de communication numérique ; le système d'information ressources humaines (SIRH)"},
+        {"domaine": "Rédactionnel", "contenu": "L'annonce ; les documents d'accueil ; les courriels ; le courrier destiné au personnel ; le discours"}
+      ],
+      "activites": [
+        {
+          "code": "3.1",
+          "intitule": "Suivi de la carrière du personnel",
+          "competences": [
+            {"code": "3.1.1", "intitule": "Appliquer les procédures internes en matière d'entrée et de sortie du personnel"},
+            {"code": "3.1.2", "intitule": "Actualiser les bases d'information relatives au personnel"},
+            {"code": "3.1.3", "intitule": "Organiser des actions de formation"}
+          ]
+        },
+        {
+          "code": "3.2",
+          "intitule": "Suivi organisationnel et financier de l'activité du personnel",
+          "competences": [
+            {"code": "3.2.1", "intitule": "Planifier les temps de présence et de congés des personnels en fonction des contraintes de l'organisation"},
+            {"code": "3.2.2", "intitule": "Organiser les déplacements des personnels"},
+            {"code": "3.2.3", "intitule": "Contrôler les états de frais"},
+            {"code": "3.2.4", "intitule": "Déterminer les éléments nécessaires à l'établissement du bulletin de paie"},
+            {"code": "3.2.5", "intitule": "Assurer le suivi des enregistrements liés à la paie à l'aide d'un progiciel dédié ou d'un PGI"}
+          ]
+        },
+        {
+          "code": "3.3",
+          "intitule": "Participation à l'activité sociale de l'organisation",
+          "competences": [
+            {"code": "3.3.1", "intitule": "Actualiser et diffuser l'information sociale auprès des personnels"},
+            {"code": "3.3.2", "intitule": "Mettre en œuvre et suivre le résultat des actions sociales et culturelles"},
+            {"code": "3.3.3", "intitule": "Utiliser des fonctions simples de mise en pages d'un document pour répondre à un objectif de diffusion"},
+            {"code": "3.3.4", "intitule": "Rédiger des écrits professionnels en lien avec l'activité sociale de l'organisation"}
+          ]
+        }
+      ]
+    }
+  ]
+}

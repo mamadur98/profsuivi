@@ -22,6 +22,9 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "classe_modifiee": ("Classe modifiée", ""),
     "classe_supprimee": ("Classe supprimée", ""),
     "enregistre": ("Modifications enregistrées", ""),
+    "referentiel_installe": ("Référentiel installé", "Il est associé aux classes qui n'avaient pas encore de référentiel."),
+    "referentiel_associe": ("Référentiel associé à la classe", ""),
+    "referentiel_supprime": ("Référentiel supprimé", ""),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))

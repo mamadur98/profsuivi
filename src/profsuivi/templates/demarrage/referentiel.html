@@ -2,17 +2,26 @@
 {% block etape %}
 <div class="intro-etape">
   <h1>Référentiel et cours</h1>
-  <p class="texte-2">Cette dernière étape peut attendre : tu importeras ton référentiel et tes cours depuis leurs écrans, dès qu'ils seront prêts.</p>
+  <p class="texte-2">Cette dernière étape peut attendre : tu pourras choisir ton référentiel et importer tes cours plus tard, depuis leurs écrans.</p>
 </div>
 
 <div class="lignes">
+  {% for f in fournis %}
   <div class="ligne">
     <div>
-      <b>Référentiel</b>
-      <div class="texte-2 petit">Le référentiel Bac Pro AGOrA sera fourni, et tu pourras en importer un autre. Depuis l'écran Suivi du référentiel (lot 3).</div>
+      <b>Référentiel {{ f.nom }}</b>
+      <div class="texte-2 petit">{{ f.intitule }}. Fourni avec ProfSuivi ; tu pourras en importer un autre depuis l'écran Suivi du référentiel.</div>
     </div>
-    <span class="badge badge--lot">Plus tard</span>
+    {% if f.identifiant in installes %}
+    <span class="badge badge--validee">Installé pour tes classes</span>
+    {% else %}
+    <form method="post" action="/demarrage/referentiel/installer">
+      <input type="hidden" name="identifiant" value="{{ f.identifiant }}">
+      <button type="submit" class="bouton bouton--contour bouton--petit">Utiliser pour mes classes</button>
+    </form>
+    {% endif %}
   </div>
+  {% endfor %}
   <div class="ligne">
     <div>
       <b>Tes cours</b>

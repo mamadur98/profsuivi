@@ -10,6 +10,7 @@ from sqlmodel import Session
 
 from ..db import obtenir_session
 from ..services import etablissements as etabs
+from ..services import referentiel as refs
 from ..services.annee import (
     annee_active,
     annee_par_defaut,
@@ -73,6 +74,8 @@ def _afficher(request: Request, session: Session, etape: str, contexte: dict | N
             "fiches": fiches,
             "classes": classes,
             "texte_groupes": etabs.texte_groupes,
+            "fournis": refs.fournis(),
+            "installes": {r.identifiant: r for r in refs.lister(session)},
             **(contexte or {}),
         },
         status_code=status_code,
@@ -219,6 +222,18 @@ def referentiel(request: Request, session: Session = Depends(obtenir_session)):
     if redirection := _garde(session, "referentiel"):
         return redirection
     return _afficher(request, session, "referentiel")
+
+
+@router.post("/referentiel/installer")
+def installer_referentiel(identifiant: str = Form(...), session: Session = Depends(obtenir_session)):
+    if redirection := _garde(session, "referentiel"):
+        return redirection
+    try:
+        referentiel = refs.installer_fourni(session, identifiant)
+    except ErreurSaisie:
+        return _aller("/demarrage/referentiel")
+    refs.associer_aux_classes_sans_referentiel(session, etabs.classes_de_l_annee(session, annee_active(session)), referentiel)
+    return _aller("/demarrage/referentiel")
 
 
 @router.post("/terminer")

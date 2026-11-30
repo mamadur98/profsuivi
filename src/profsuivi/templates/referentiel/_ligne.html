@@ -1,0 +1,28 @@
+{# Une ligne du tableau de suivi. Variables : activite, etat, classe, vue, bloc. #}
+<tr id="activite-{{ activite.id }}">
+  <td class="cellule-bloc">{{ activite.bloc.code }}</td>
+  <td><b>{{ activite.code }}</b> · {{ activite.intitule }}</td>
+  <td class="texte-2">—</td>
+  <td>
+    <form method="post" action="/referentiel/statut" hx-post="/referentiel/statut" hx-target="#activite-{{ activite.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="classe" value="{{ classe.id }}">
+      <input type="hidden" name="vue" value="{{ vue }}">
+      <input type="hidden" name="bloc" value="{{ bloc }}">
+      <input type="hidden" name="activite" value="{{ activite.id }}">
+      <button type="submit" class="statut statut--{{ etat.statut }}" title="Clique pour passer au statut suivant" aria-label="Statut de l'activité {{ activite.code }} : {{ etat.libelle }}. Clique pour le changer.">{{ etat.libelle }}</button>
+    </form>
+  </td>
+  <td>
+    <form method="post" action="/referentiel/evaluee" hx-post="/referentiel/evaluee" hx-trigger="change" hx-target="#activite-{{ activite.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="classe" value="{{ classe.id }}">
+      <input type="hidden" name="vue" value="{{ vue }}">
+      <input type="hidden" name="bloc" value="{{ bloc }}">
+      <input type="hidden" name="activite" value="{{ activite.id }}">
+      <label class="case">
+        <input type="checkbox"{% if etat.evaluee %} checked{% endif %} aria-label="Activité {{ activite.code }} évaluée">
+        {{ "Oui" if etat.evaluee else "Non" }}
+      </label>
+      <noscript><button type="submit" class="bouton bouton--secondaire bouton--petit">Changer</button></noscript>
+    </form>
+  </td>
+</tr>

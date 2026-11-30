@@ -86,11 +86,32 @@ def revision_du_fichier(chemin: Path) -> str | None:
     return ligne[0] if ligne else None
 
 
-def mettre_a_jour_schema(moteur: Engine) -> None:
+def mettre_a_jour_schema(moteur: Engine, revision: str = "head") -> None:
+    """Applique les migrations.
+
+    Sous SQLite, certaines migrations recréent une table : les clés étrangères sont
+    désactivées le temps de la migration, sinon la suppression de l'ancienne table
+    effacerait en cascade les lignes qui en dépendent (les groupes d'une classe…).
+    Leur cohérence est vérifiée à la fin.
+    """
     config = _config_alembic()
-    with moteur.begin() as connexion:
-        config.attributes["connection"] = connexion
-        command.upgrade(config, "head")
+    with moteur.connect() as connexion:
+        connexion.exec_driver_sql("PRAGMA foreign_keys = OFF")
+        connexion.commit()
+        try:
+            with connexion.begin():
+                config.attributes["connection"] = connexion
+                command.upgrade(config, revision)
+            incoherences = connexion.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+            connexion.commit()
+        finally:
+            connexion.exec_driver_sql("PRAGMA foreign_keys = ON")
+            connexion.commit()
+    if incoherences:
+        raise ErreurBase(
+            "La mise à jour de la base a laissé des liens incohérents. "
+            "Restaure la sauvegarde automatique faite juste avant (écran Paramètres)."
+        )
 
 
 def ouvrir_base(chemin: Path, avant_migration: Callable[[], object] | None = None) -> Engine:

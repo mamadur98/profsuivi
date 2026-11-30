@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import NOM_APPLICATION, __version__, config
 from .dependances import DemarrageRequis
-from .routes import demarrage, etablissements, pages, parametres, systeme
+from .routes import demarrage, etablissements, pages, parametres, referentiel, systeme
 from .securite import ProtectionLocale
 from .services.sauvegarde import ouvrir_base_avec_sauvegarde
 from .web import page
@@ -66,6 +66,7 @@ def creer_application(dossier_donnees: Path | None = None) -> FastAPI:
         pages.libre,
         demarrage.router,
         etablissements.router,
+        referentiel.router,
         parametres.router,
     ):
         app.include_router(routeur)

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titre %}Référentiels{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/referentiel">Suivi du référentiel</a> › Référentiels</div>
+    <h1>Gérer les référentiels</h1>
+  </div>
+</header>
+
+{% if erreur %}
+<div class="alerte alerte--erreur" role="alert">
+  <span class="alerte-titre">Import impossible</span>
+  <span>{{ erreur }}</span>
+</div>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-installes">
+  <h2 id="titre-installes">Référentiels installés</h2>
+  {% if installes %}
+  <div class="lignes">
+    {% for r, n in installes %}
+    <div class="ligne">
+      <span>
+        <a href="/referentiel/gestion/{{ r.id }}"><b>{{ r.nom }}</b></a>{% if r.intitule %} · {{ r.intitule }}{% endif %}
+        <span class="texte-2 petit bloc">{{ n.blocs }} blocs · {{ n.activites }} activités · {{ n.competences }} compétences</span>
+      </span>
+      <span class="actions">
+        <a class="bouton bouton--secondaire bouton--petit" href="/referentiel/gestion/{{ r.id }}/exporter" download>Exporter</a>
+        <form method="post" action="/referentiel/gestion/{{ r.id }}/supprimer" data-confirmer="Supprimer le référentiel {{ r.nom }} ? Le suivi des classes qui l'utilisent sera perdu.">
+          <button type="submit" class="bouton bouton--danger bouton--petit">Supprimer</button>
+        </form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="texte-2">Aucun référentiel installé pour l'instant.</p>
+  {% endif %}
+</section>
+
+{% if a_installer %}
+<section class="carte" aria-labelledby="titre-fournis">
+  <h2 id="titre-fournis">Fournis avec ProfSuivi</h2>
+  <div class="lignes">
+    {% for f in a_installer %}
+    <form method="post" action="/referentiel/gestion/installer" class="ligne">
+      <input type="hidden" name="identifiant" value="{{ f.identifiant }}">
+      <span><b>{{ f.nom }}</b> · {{ f.intitule }}</span>
+      <button type="submit" class="bouton bouton--principal bouton--petit">Installer</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-importer">
+  <h2 id="titre-importer">Importer un référentiel</h2>
+  <p class="texte-2">Un fichier .json partagé par un collègue (bouton « Exporter » de son ProfSuivi). L'import depuis le PDF officiel, avec l'aide de l'IA, arrivera avec les fonctions IA.</p>
+  <form method="post" action="/referentiel/gestion/importer" enctype="multipart/form-data" class="formulaire-ajout">
+    <label class="champ">Fichier de référentiel (.json)
+      <input type="file" name="fichier" accept=".json,application/json" required>
+    </label>
+    <button type="submit" class="bouton bouton--contour">Importer</button>
+  </form>
+</section>
+{% endblock %}

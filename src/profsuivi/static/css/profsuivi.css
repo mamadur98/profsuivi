@@ -443,3 +443,45 @@ a.alerte:hover { text-decoration: none; box-shadow: 0 0 0 1px var(--gris-bordure
 /* Dans une ligne « texte + badge ou actions », le texte prend la place et le badge reste à droite. */
 .ligne > :first-child:not(:only-child) { flex: 1 1 0; min-width: min(220px, 100%); }
 .champ input:disabled, .champ select:disabled, .champ textarea:disabled { background: var(--fond); color: var(--texte-2); cursor: not-allowed; }
+
+/* ---------- Suivi du référentiel ---------- */
+
+.carte--accent { border: 2px solid #C9D4FA; }
+.carte--tableau { padding: 8px 0; overflow-x: auto; }
+.selecteur { display: flex; align-items: flex-end; gap: 8px; }
+.compteurs { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 20px 40px; }
+.compteur-libelle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texte-2); }
+.compteur-valeur { font-family: var(--police-titre); font-size: 22px; font-weight: 700; }
+.filtres { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+.pastille-filtre {
+  display: inline-flex; align-items: center; min-height: var(--hauteur-tactile); padding: 0 18px;
+  font-size: 14px; font-weight: 600; color: var(--texte);
+  background: var(--carte); border: 1px solid var(--gris-bordure); border-radius: 999px;
+}
+.pastille-filtre:hover { color: var(--texte); text-decoration: none; border-color: var(--texte); }
+.pastille-filtre.actif { background: var(--texte); border-color: var(--texte); color: #fff; }
+.tableau { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14px; }
+.tableau th {
+  padding: 12px; text-align: left;
+  font-size: 12px; font-weight: 600; color: var(--texte-2); text-transform: uppercase; letter-spacing: .04em;
+}
+.tableau td { padding: 6px 12px; border-top: 1px solid var(--gris-ligne); vertical-align: middle; }
+.tableau th:first-child, .tableau td:first-child { padding-left: 20px; }
+.tableau th:last-child, .tableau td:last-child { padding-right: 20px; }
+.cellule-bloc { font-weight: 700; white-space: nowrap; }
+.tableau form { margin: 0; }
+.statut {
+  min-height: 36px; padding: 0 14px;
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+  border: none; border-radius: 999px; cursor: pointer;
+}
+.statut--a_faire { background: var(--gris-ligne); color: #4A4F5A; }
+.statut--en_cours { background: var(--orange-pale); color: #9A4612; }
+.statut--fait_moi { background: var(--fait-moi); color: #fff; }
+.statut--fait_titulaire { background: var(--bleu-pale); color: var(--bleu-fonce); }
+.statut:hover { box-shadow: 0 0 0 2px var(--gris-bordure); }
+.activite-referentiel { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--gris-ligne); }
+.activite-referentiel h3 { font-size: 15px; font-weight: 600; }
+.liste-competences { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 0; list-style: none; font-size: 14px; }
+details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--bleu); min-height: var(--hauteur-tactile); display: flex; align-items: center; }

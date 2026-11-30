@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titre %}{{ referentiel.nom }}{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/referentiel">Suivi du référentiel</a> › <a href="/referentiel/gestion">Référentiels</a></div>
+    <h1>{{ referentiel.nom }}</h1>
+  </div>
+  <a class="bouton bouton--secondaire" href="/referentiel/gestion/{{ referentiel.id }}/exporter" download>Exporter</a>
+</header>
+
+<section class="carte">
+  {% if referentiel.intitule %}<p><b>{{ referentiel.intitule }}</b></p>{% endif %}
+  <p class="texte-2">{{ referentiel.niveau }}{% if referentiel.niveau and referentiel.source %} · {% endif %}{{ referentiel.source }}</p>
+  <p class="texte-2">{{ nombres.blocs }} blocs · {{ nombres.activites }} activités · {{ nombres.competences }} compétences</p>
+</section>
+
+{% for bloc in referentiel.blocs %}
+{% set epreuve = json.loads(bloc.epreuve_json) %}
+<section class="carte" aria-labelledby="bloc-{{ bloc.id }}">
+  <div class="titre-carte">
+    <h2 id="bloc-{{ bloc.id }}">{{ bloc.code }} · {{ bloc.intitule }}</h2>
+    {% if epreuve %}<span class="badge badge--lot">{{ epreuve.code }}{% if epreuve.forme %} · {{ epreuve.forme }}{% endif %}{% if epreuve.coefficient %} · coef. {{ epreuve.coefficient }}{% endif %}</span>{% endif %}
+  </div>
+  {% if bloc.pole %}<p class="texte-2">{{ bloc.pole }}</p>{% endif %}
+  {% for activite in bloc.activites %}
+  <div class="activite-referentiel">
+    <h3>{{ activite.code }} · {{ activite.intitule }}</h3>
+    <ul class="liste-competences">
+      {% for c in activite.competences %}
+      <li><b>{{ c.code }}</b> {{ c.intitule }}{% if c.indicateurs %}<span class="texte-2 petit bloc">Indicateurs : {{ c.indicateurs }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% set savoirs_activite = json.loads(activite.savoirs_json) %}
+    {% if savoirs_activite %}
+    <details><summary>Savoirs associés</summary>
+      <ul class="liste-puces petit">{% for s in savoirs_activite %}<li><b>{{ s.domaine }}</b> : {{ s.contenu }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% set savoirs_bloc = json.loads(bloc.savoirs_json) %}
+  {% if savoirs_bloc %}
+  <details><summary>Savoirs associés du bloc</summary>
+    <ul class="liste-puces petit">{% for s in savoirs_bloc %}<li><b>{{ s.domaine }}</b> : {{ s.contenu }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

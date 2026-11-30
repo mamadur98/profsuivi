@@ -49,6 +49,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Analyse du texte du titulaire par l'IA, que tu valides avant qu'elle s'applique",
             "Jauges par bloc",
         ),
+        construit=True,
     ),
     Ecran(
         "/generateur",

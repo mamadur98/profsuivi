@@ -4,7 +4,7 @@ Toute modification de ce fichier demande une migration Alembic
 (voir CLAUDE.md, section « Base de données »).
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
@@ -94,6 +94,8 @@ class Classe(SQLModel, table=True):
     etablissement_id: int = Field(foreign_key="etablissement.id", ondelete="CASCADE", index=True)
     nom: str
     salles: str = ""
+    referentiel_id: int | None = Field(default=None, foreign_key="referentiel.id", ondelete="SET NULL", index=True)
+    notes_titulaire: str = Field(default="", sa_column_kwargs={"server_default": ""})
 
     etablissement: Etablissement | None = Relationship(back_populates="classes")
     groupes: list["Groupe"] = Relationship(
@@ -114,3 +116,98 @@ class Groupe(SQLModel, table=True):
     ordre: int = 0
 
     classe: Classe | None = Relationship(back_populates="groupes")
+
+
+# --- Référentiels (globaux : ils survivent au passage à une nouvelle année) ---------
+
+
+class Referentiel(SQLModel, table=True):
+    """Un référentiel de diplôme : blocs → activités → compétences (voir referentiels/FORMAT.md)."""
+
+    __tablename__ = "referentiel"
+
+    id: int | None = Field(default=None, primary_key=True)
+    identifiant: str = Field(unique=True)
+    nom: str
+    intitule: str = ""
+    niveau: str = ""
+    source: str = ""
+    installe_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    blocs: list["Bloc"] = Relationship(
+        back_populates="referentiel",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "Bloc.ordre"},
+    )
+
+
+class Bloc(SQLModel, table=True):
+    __tablename__ = "bloc"
+
+    id: int | None = Field(default=None, primary_key=True)
+    referentiel_id: int = Field(foreign_key="referentiel.id", ondelete="CASCADE", index=True)
+    code: str
+    intitule: str
+    ordre: int = 0
+    pole: str = ""
+    epreuve_json: str = "null"  # {"code", "intitule", "forme", "coefficient"}
+    savoirs_json: str = "[]"  # [{"domaine", "contenu"}]
+
+    referentiel: Referentiel | None = Relationship(back_populates="blocs")
+    activites: list["Activite"] = Relationship(
+        back_populates="bloc",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "Activite.ordre"},
+    )
+
+
+class Activite(SQLModel, table=True):
+    """Unité de suivi de la progression (ex. « 2.2 Suivi financier »)."""
+
+    __tablename__ = "activite"
+
+    id: int | None = Field(default=None, primary_key=True)
+    bloc_id: int = Field(foreign_key="bloc.id", ondelete="CASCADE", index=True)
+    code: str
+    intitule: str
+    ordre: int = 0
+    savoirs_json: str = "[]"
+
+    bloc: Bloc | None = Relationship(back_populates="activites")
+    competences: list["Competence"] = Relationship(
+        back_populates="activite",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "Competence.ordre"},
+    )
+
+
+class Competence(SQLModel, table=True):
+    __tablename__ = "competence"
+
+    id: int | None = Field(default=None, primary_key=True)
+    activite_id: int = Field(foreign_key="activite.id", ondelete="CASCADE", index=True)
+    code: str
+    intitule: str
+    ordre: int = 0
+    indicateurs: str = ""
+
+    activite: Activite | None = Relationship(back_populates="competences")
+
+
+class SuiviActivite(SQLModel, table=True):
+    """Où en est une activité pour un groupe d'une classe (ou la classe entière, si elle n'a pas de groupes).
+
+    statut : a_faire | en_cours | fait_moi | fait_titulaire
+    source : manuel | analyse_ia | cahier_textes
+    """
+
+    __tablename__ = "suivi_activite"
+
+    id: int | None = Field(default=None, primary_key=True)
+    activite_id: int = Field(foreign_key="activite.id", ondelete="CASCADE", index=True)
+    classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    statut: str = "a_faire"
+    evaluee: bool = False
+    source: str = "manuel"
+    maj_le: datetime = Field(default_factory=lambda: datetime.now(UTC))

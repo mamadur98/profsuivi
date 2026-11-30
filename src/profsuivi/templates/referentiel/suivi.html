@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">
+      {%- if classe %}{{ classe.nom }} · {{ classe.etablissement.nom }}{% if referentiel %} · {{ referentiel.nom }}{% endif %}{% else %}Année {{ annee.libelle }}{% endif -%}
+    </div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <div class="actions">
+    {% if classes | length > 1 %}
+    <form method="get" action="/referentiel" class="selecteur">
+      <label class="champ">Classe
+        <select name="classe" onchange="this.form.submit()">
+          {% for c in classes %}<option value="{{ c.id }}"{% if classe and c.id == classe.id %} selected{% endif %}>{{ c.nom }} · {{ c.etablissement.nom }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit" class="bouton bouton--secondaire">Afficher</button></noscript>
+    </form>
+    {% endif %}
+    <a class="bouton bouton--secondaire" href="/referentiel/gestion">Gérer les référentiels</a>
+  </div>
+</header>
+
+{% if not classe %}
+<section class="carte">
+  <h2>Aucune classe</h2>
+  <p class="texte-2">Ajoute d'abord une classe depuis l'écran <a href="/etablissements">Établissements</a>.</p>
+</section>
+
+{% elif not referentiel %}
+<section class="carte" aria-labelledby="titre-choix">
+  <h2 id="titre-choix">Quel référentiel pour la classe {{ classe.nom }} ?</h2>
+  {% if installes %}
+  <form method="post" action="/referentiel/associer" class="formulaire-ajout">
+    <input type="hidden" name="classe" value="{{ classe.id }}">
+    <label class="champ">Référentiel installé
+      <select name="referentiel">{% for r in installes %}<option value="{{ r.id }}">{{ r.nom }}</option>{% endfor %}</select>
+    </label>
+    <button type="submit" class="bouton bouton--principal">Utiliser pour cette classe</button>
+  </form>
+  {% endif %}
+  {% for f in fournis if f.identifiant not in installes | map(attribute="identifiant") | list %}
+  <form method="post" action="/referentiel/gestion/installer" class="ligne">
+    <input type="hidden" name="identifiant" value="{{ f.identifiant }}">
+    <input type="hidden" name="retour" value="/referentiel?classe={{ classe.id }}">
+    <span><b>{{ f.nom }}</b> · {{ f.intitule }}<span class="texte-2 petit bloc">Fourni avec ProfSuivi</span></span>
+    <button type="submit" class="bouton bouton--principal">Installer et utiliser</button>
+  </form>
+  {% endfor %}
+  <p class="aide">Un autre diplôme ? Importe son fichier depuis <a href="/referentiel/gestion">Gérer les référentiels</a>.</p>
+</section>
+
+{% else %}
+<section class="carte carte--accent" aria-labelledby="titre-titulaire">
+  <div class="titre-carte">
+    <h2 id="titre-titulaire"><label for="notes-titulaire">Ce que le titulaire a déjà fait</label></h2>
+    <span id="etat-notes" class="etat" aria-live="polite">Écris comme tu veux, ou colle son cahier de textes ou un mail</span>
+  </div>
+  <form method="post" action="/referentiel/notes" hx-post="/referentiel/notes" hx-trigger="change, input delay:800ms, submit" hx-target="#etat-notes" class="pile">
+    <input type="hidden" name="classe" value="{{ classe.id }}">
+    <div class="champ"><textarea id="notes-titulaire" name="notes_titulaire" rows="4" placeholder="Ex. : la prospection et l'administration des ventes sont finies et évaluées…">{{ classe.notes_titulaire }}</textarea></div>
+  </form>
+  <div class="actions">
+    <button type="button" class="bouton bouton--principal" disabled aria-describedby="aide-analyse">Analyser et mettre à jour</button>
+    <button type="button" class="bouton bouton--secondaire" disabled aria-describedby="aide-analyse">Importer un fichier ou une photo</button>
+    <span id="aide-analyse" class="aide">L'analyse par l'IA arrive au lot 9. En attendant, mets les statuts à jour dans le tableau.</span>
+  </div>
+</section>
+
+{% include "referentiel/_jauge.html" %}
+
+<div class="filtres">
+  <nav class="pastilles" aria-label="Groupe">
+    {% for code, libelle in vues %}
+    <a class="pastille-filtre{% if code == vue %} actif" aria-current="true{% endif %}" href="/referentiel?classe={{ classe.id }}&vue={{ code }}&bloc={{ bloc }}">{{ libelle }}</a>
+    {% endfor %}
+  </nav>
+  <nav class="pastilles" aria-label="Bloc">
+    {% for code in ["tous"] + blocs %}
+    <a class="pastille-filtre{% if code == bloc %} actif" aria-current="true{% endif %}" href="/referentiel?classe={{ classe.id }}&vue={{ vue }}&bloc={{ code }}">{{ "Tous" if code == "tous" else code }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if vue == "classe" and classe.groupes %}
+<p class="aide">Vue classe entière : une activité n'est faite que si elle l'est dans tous les groupes. Un clic ici change le statut de tous les groupes à la fois.</p>
+{% endif %}
+
+<section class="carte carte--tableau" aria-label="Activités">
+  <table class="tableau">
+    <thead>
+      <tr><th scope="col">Bloc</th><th scope="col">Activité</th><th scope="col">Cours lié</th><th scope="col">Statut</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+      {% for activite, etat in lignes %}{% include "referentiel/_ligne.html" %}{% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="aide">Clique sur un statut pour le faire avancer : À faire → En cours → Fait (moi) → Fait (titulaire) → À faire.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Jauge et compteurs du suivi. Variables : compteurs, portee, oob_jauge. #}
+{% import "_composants.html" as c %}
+<section id="jauge-suivi" class="carte carte--jauge" aria-label="Progression"{% if oob_jauge %} hx-swap-oob="true"{% endif %}>
+  {{ c.jauge([(compteurs.pct_titulaire, "var(--fait-titulaire)"), (compteurs.pct_moi, "var(--fait-moi)")],
+             (compteurs.pct_fait | round | int) ~ " %", "du " ~ portee if portee == "référentiel" else portee,
+             (compteurs.pct_fait | round | int) ~ " % des activités faites : " ~ compteurs.fait_titulaire ~ " par le titulaire, " ~ compteurs.fait_moi ~ " par moi") }}
+  <div class="compteurs">
+    <div><div class="compteur-libelle"><span class="pastille" style="background: var(--fait-titulaire)"></span>Fait par le titulaire</div><div class="compteur-valeur">{{ compteurs.fait_titulaire }}</div></div>
+    <div><div class="compteur-libelle"><span class="pastille" style="background: var(--fait-moi)"></span>Fait par moi</div><div class="compteur-valeur">{{ compteurs.fait_moi }}</div></div>
+    <div><div class="compteur-libelle">En cours</div><div class="compteur-valeur">{{ compteurs.en_cours }}</div></div>
+    <div><div class="compteur-libelle">À faire</div><div class="compteur-valeur">{{ compteurs.a_faire }}</div></div>
+    <div><div class="compteur-libelle">Évaluées</div><div class="compteur-valeur">{{ compteurs.evaluees }} / {{ compteurs.total }}</div></div>
+  </div>
+</section>
