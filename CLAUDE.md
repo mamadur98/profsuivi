@@ -4,9 +4,15 @@ Application web locale de suivi pour enseignants : FastAPI, gabarits Jinja2 + HT
 
 Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier est ignoré par Git, car il contient des données personnelles. Le lien vers la maquette de référence figure en tête du cahier.
 
+## Où on en est
+
+**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (prochain : lot 5, cahier de textes).
+
 ## Méthode
 
-- Construire **un lot à la fois** (section 9 du cahier des charges) et attendre que l'utilisateur valide un lot avant de passer au suivant.
+- Construire **un lot à la fois** (section 9 du cahier des charges), dans l'ordre de `docs/AVANCEMENT.md`.
+- Le 30 novembre 2026, l'utilisateur a autorisé à **enchaîner les lots sans lui redemander son avis**. Pour chaque lot : branche `lot-N-…`, tests qui passent, contrôle des données personnelles (`prive/VERIFICATION_DONNEES.md`), un commit, fusion rapide dans `main`, puis mise à jour de `docs/AVANCEMENT.md`.
+- **Ne jamais publier** (push, dépôt GitHub, envoi en ligne) sans l'accord explicite de l'utilisateur.
 - L'utilisateur est enseignant, pas développeur : lui expliquer les choses simplement, en français.
 
 ## Règles fixes
@@ -35,8 +41,19 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
   Message sans accent (il sert au nom du fichier). Relire la migration générée avant de la garder.
 - Au démarrage, l'appli migre la base si besoin, après une sauvegarde automatique.
 - Le test `test_les_modeles_correspondent_aux_migrations` vérifie que les modèles et les migrations concordent.
+- Une nouvelle colonne obligatoire sur une table existante a besoin d'un `server_default` (sinon la migration échoue sur une base remplie).
+- Pendant une migration, `db.mettre_a_jour_schema` désactive les clés étrangères : sous SQLite, recréer une table supprimerait sinon en cascade les lignes liées. Ne pas retirer cette protection (test `test_mise_a_jour_d_une_base_existante_sans_perte`).
+- SQLModel 0.0.50 exige des `datetime` avec fuseau : utiliser `datetime.now(UTC)`.
+
+## Pièges connus
+
+- `aria-current="page"` est réservé au lien actif du menu (un test le compte) ; pour des onglets ou une liste, utiliser `aria-current="true"`.
+- HTMX n'affiche pas les réponses 4xx : un enregistrement automatique renvoie ses erreurs avec le statut 200.
+- Dans un gabarit inclus (`{% include %}`), les variables doivent porter le nom attendu par ce gabarit (ex. `seance`, pas `s`).
+- Dépendances : vérifier qu'elles s'installent sur un Mac Intel sans compilation (pas de `cryptography` récent, par exemple).
 
 ## Commandes
 
 - Lancer : `uv run python -m profsuivi` (options : `--port`, `--donnees`, `--sans-navigateur`).
 - Tests : `uv run pytest`. Ils utilisent toujours un dossier de données temporaire.
+- Aperçu dans le navigateur : configuration `profsuivi-essai` de `.claude/launch.json` (données d'essai dans `/tmp/profsuivi-essai`, jamais le vrai dossier de l'utilisateur).
