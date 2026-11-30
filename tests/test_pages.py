@@ -29,8 +29,8 @@ def test_menu_dans_l_ordre_du_cahier_des_charges(client):
 
 
 def test_ecran_a_venir_annonce_son_lot(client):
-    texte = client.get("/cahier-de-textes").text
-    assert "Cet écran sera construit au lot 5" in texte
+    texte = client.get("/generateur").text
+    assert "Cet écran sera construit au lot 8" in texte
 
 
 def test_tableau_de_bord_salue_et_liste_les_etablissements(client):

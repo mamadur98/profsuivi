@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}Séance du {{ jour_court(occurrence.date_seance) }}{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/cahier-de-textes?etablissement={{ etablissement.id }}#historique">Cahier de textes</a> · {{ etablissement.nom }}</div>
+    <h1>{{ jour_long(occurrence.date_seance) }}</h1>
+  </div>
+  {% if occurrence.statut != "a_valider" %}<span class="etat-seance etat-seance--{{ occurrence.statut }}">{{ libelle_etat(occurrence) }}</span>{% endif %}
+</header>
+
+{% include "cahier/_pointage.html" %}
+
+{% if occurrence.statut != "a_valider" %}
+<form method="post" action="/cahier-de-textes/seances/{{ occurrence.id }}/remettre" class="actions">
+  <button type="submit" class="bouton bouton--secondaire">Remettre à valider</button>
+  <span class="aide">Le suivi du référentiel n'est pas modifié : corrige-le dans son écran si besoin.</span>
+</form>
+{% endif %}
+<p><a href="/cahier-de-textes?etablissement={{ etablissement.id }}#historique">← Retour au cahier de textes</a></p>
+{% endblock %}

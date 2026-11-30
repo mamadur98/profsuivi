@@ -538,3 +538,59 @@ details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: v
 .creneau--ap { border-color: var(--ap); background: var(--violet-pale); }
 .calcul-heures { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; }
 .calcul-heures .total { padding-top: 8px; border-top: 1px solid var(--gris-ligne); font-size: 16px; }
+
+/* ---------- Cahier de textes ---------- */
+
+.badge-menu {
+  margin-left: auto; min-width: 24px; padding: 1px 8px;
+  border-radius: 999px; background: var(--orange); color: #fff;
+  font-size: 12px; font-weight: 700; text-align: center;
+}
+.badge-menu[hidden] { display: none; }
+.compteur-a-valider {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; background: var(--orange-pale); color: var(--orange-fonce);
+  font-size: 14px; font-weight: 600;
+}
+.compteur-a-valider--ok { background: var(--vert-pale); color: var(--vert-fonce); }
+.mise-en-page-cahier { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.colonne-principale { flex: 2 1 480px; min-width: 0; gap: 14px; }
+.colonne-cote { flex: 1 1 300px; min-width: 0; }
+.titre-jour { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--texte-2); }
+.occurrence {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; background: var(--carte);
+  border-left: 4px solid var(--gris-bordure); border-radius: 14px;
+}
+.occurrence--groupe-1 { border-left-color: var(--groupe-1); }
+.occurrence--groupe-2 { border-left-color: var(--groupe-2); }
+.occurrence--classe { border-left-color: var(--classe-entiere); }
+.occurrence--ap { border-left-color: var(--ap); }
+.occurrence-haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.occurrence-meta { font-size: 12px; font-weight: 700; color: var(--texte-2); }
+.occurrence-titre { font-size: 15px; font-weight: 600; }
+.choix-pointage { position: relative; display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.choix-pointage input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bouton-choix {
+  display: inline-flex; align-items: center; min-height: var(--hauteur-tactile); padding: 0 16px;
+  background: var(--carte); color: var(--texte); border: 1px solid #C9CDD6; border-radius: var(--rayon);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.bouton-choix:hover { border-color: var(--texte); }
+.choix-pointage input:checked + .bouton-choix--faite { background: var(--vert); border-color: var(--vert); color: #fff; }
+.choix-pointage input:checked + .bouton-choix--annulee { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+.choix-pointage input:focus-visible + .bouton-choix { outline: 3px solid var(--bleu-clair); outline-offset: 2px; }
+.occurrence-details { padding-top: 12px; border-top: 1px solid var(--gris-ligne); }
+.champ--large { grid-column: 1 / -1; }
+.occurrence--pointee { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 12px 18px; font-size: 14px; }
+.etat-seance { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.etat-seance--faite { color: var(--vert-fonce); }
+.etat-seance--annulee { color: var(--rouge-fonce); }
+.etat-seance--a_valider { color: var(--orange-fonce); }
+.evenement {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border: 1px solid var(--gris-piste); border-radius: 10px; font-size: 14px;
+}
+.evenement form { margin: 0; }
+.evenement .bouton--lien-danger { min-height: 32px; font-size: 13px; }
+.grille-deux-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

@@ -6,6 +6,7 @@
 <title>{% block titre %}{{ ecran.titre if ecran else "Accueil" }}{% endblock %} · ProfSuivi</title>
 <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/css/profsuivi.css?v={{ version }}">
+<noscript><style>[data-visible-si][hidden] { display: block !important; } .grille-2[data-visible-si][hidden] { display: grid !important; }</style></noscript>
 <script src="/static/js/htmx.min.js" defer></script>
 <script src="/static/js/app.js?v={{ version }}" defer></script>
 </head>

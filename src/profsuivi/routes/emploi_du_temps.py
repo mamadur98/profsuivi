@@ -12,6 +12,7 @@ from ..modeles import AnneeScolaire, Classe, Creneau, Etablissement, JourSansCou
 from ..navigation import ECRANS
 from ..services import calendrier as cal
 from ..services import etablissements as etabs
+from ..services.calendrier import choix_pour, couleur_creneau, libelles_cles
 from ..services.erreurs import ErreurSaisie
 from ..web import page
 
@@ -40,17 +41,6 @@ def _exiger_etablissement(session: Session, annee: AnneeScolaire, identifiant: i
     return etablissement
 
 
-def choix_pour(etablissement: Etablissement) -> list[tuple[str, str]]:
-    """Options « pour qui » : classe entière ou un groupe, pour chaque classe de l'établissement."""
-    plusieurs = len(etablissement.classes) > 1
-    options = []
-    for classe in etablissement.classes:
-        prefixe = f"{classe.nom} · " if plusieurs else ""
-        options.append((f"c:{classe.id}", f"{prefixe}Classe entière"))
-        options += [(f"g:{g.id}", f"{prefixe}{g.nom}") for g in classe.groupes]
-    return options
-
-
 def lire_pour(etablissement: Etablissement, valeur: str) -> tuple[Classe, int | None]:
     genre, _, identifiant = (valeur or "").partition(":")
     for classe in etablissement.classes:
@@ -60,27 +50,6 @@ def lire_pour(etablissement: Etablissement, valeur: str) -> tuple[Classe, int | 
             if genre == "g" and str(groupe.id) == identifiant:
                 return classe, groupe.id
     raise ErreurSaisie("Choisis pour quelle classe ou quel groupe.", "pour")
-
-
-def libelles_cles(etablissement: Etablissement) -> dict[str, str]:
-    plusieurs = len(etablissement.classes) > 1
-    libelles = {"ap": "AP / PP"}
-    for classe in etablissement.classes:
-        prefixe = f"{classe.nom} · " if plusieurs else ""
-        libelles[f"classe:{classe.id}"] = f"{prefixe}Classe entière"
-        for groupe in classe.groupes:
-            libelles[f"groupe:{groupe.id}"] = f"{prefixe}{groupe.nom}"
-    return libelles
-
-
-def couleur_creneau(creneau: Creneau, classes: dict[int, Classe]) -> str:
-    """Classe CSS de couleur : AP en violet, classe entière en orange, groupes en bleu puis vert."""
-    if creneau.type == "ap":
-        return "ap"
-    if creneau.groupe_id is None:
-        return "classe"
-    groupes = [g.id for g in classes[creneau.classe_id].groupes]
-    return f"groupe-{(groupes.index(creneau.groupe_id) % 2) + 1}" if creneau.groupe_id in groupes else "classe"
 
 
 def _pour_de(creneau: Creneau) -> str:

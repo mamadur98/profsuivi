@@ -35,6 +35,23 @@ document.addEventListener("change", function (evenement) {
   }
 });
 document.querySelectorAll("form").forEach(mettreAJourVisibilite);
+// Contenu remplacé par HTMX (par exemple une carte du cahier de textes) : même mise à jour.
+document.addEventListener("htmx:load", function (evenement) {
+  const element = evenement.detail && evenement.detail.elt;
+  if (!element || !element.querySelectorAll) return;
+  if (element.tagName === "FORM") mettreAJourVisibilite(element);
+  element.querySelectorAll("form").forEach(mettreAJourVisibilite);
+});
+
+// Une liste marquée data-coche-selon="#case" coche ou décoche cette case selon l'option
+// choisie (attribut data-coche="1" ou "0") : « compter dans mes heures » selon le type d'événement.
+document.addEventListener("change", function (evenement) {
+  const liste = evenement.target;
+  const selecteur = liste.getAttribute && liste.getAttribute("data-coche-selon");
+  if (!selecteur || !liste.selectedOptions || !liste.selectedOptions[0]) return;
+  const caseACocher = document.querySelector(selecteur);
+  if (caseACocher) caseACocher.checked = liste.selectedOptions[0].getAttribute("data-coche") === "1";
+});
 
 // Sur petit écran, le bouton « Menu » ouvre et ferme le menu latéral.
 (function () {

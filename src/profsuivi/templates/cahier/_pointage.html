@@ -1,0 +1,60 @@
+{# Carte de pointage d'une séance : « Faite » ou « Annulée », puis les champs correspondants.
+   Variables : occurrence, options, choix, pour_occurrence, couleur, erreur_carte, page_detail
+   (et, après une erreur : statut_choisi, avancement_choisi, resume_saisi, motif_choisi). #}
+{% set o = occurrence %}
+{% set statut_actuel = statut_choisi or (o.statut if o.statut != "a_valider" else "") %}
+{% set texte_saisi = resume_saisi if resume_saisi is defined else (o.resume if o.statut == "faite" else "") %}
+<article id="occurrence-{{ o.id }}" class="occurrence occurrence--{{ couleur }}">
+  <form method="post" action="/cahier-de-textes/seances/{{ o.id }}"{% if not page_detail %} hx-post="/cahier-de-textes/seances/{{ o.id }}" hx-target="#occurrence-{{ o.id }}" hx-swap="outerHTML"{% endif %} class="pile pile--serree" novalidate>
+    {% if page_detail %}<input type="hidden" name="retour" value="detail">{% endif %}
+    <div class="occurrence-haut">
+      <div>
+        <div class="occurrence-meta">{{ horaires(o) }} · {{ pour_occurrence }}{% if o.salle %} · Salle {{ o.salle }}{% endif %}</div>
+        <div class="occurrence-titre">{{ o.intitule }}</div>
+      </div>
+      <fieldset class="choix-pointage">
+        <legend class="sr-only">Séance du {{ jour_long(o.date_seance) }}, {{ horaires(o) }} : a-t-elle eu lieu ?</legend>
+        <input type="radio" id="faite-{{ o.id }}" name="statut" value="faite" data-commande-visibilite{% if statut_actuel == "faite" %} checked{% endif %}>
+        <label for="faite-{{ o.id }}" class="bouton-choix bouton-choix--faite">Faite</label>
+        <input type="radio" id="annulee-{{ o.id }}" name="statut" value="annulee" data-commande-visibilite{% if statut_actuel == "annulee" %} checked{% endif %}>
+        <label for="annulee-{{ o.id }}" class="bouton-choix bouton-choix--annulee">Annulée</label>
+      </fieldset>
+    </div>
+    {% if erreur_carte %}<p class="erreur-champ" role="alert">{{ erreur_carte }}</p>{% endif %}
+    <div class="occurrence-details grille-2" data-visible-si="statut=faite"{% if statut_actuel != "faite" %} hidden{% endif %}>
+      <label class="champ">Séance prévue (bibliothèque)
+        <select name="choix">
+          <option value="">Aucune séance précise</option>
+          {% for groupe in options %}
+          <optgroup label="{{ groupe.libelle }}">
+            {% for valeur, libelle in groupe.options %}<option value="{{ valeur }}"{% if valeur == choix %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="champ">Avancement
+        <select name="avancement">
+          {% for code, libelle in avancements.items() %}<option value="{{ code }}"{% if code == (avancement_choisi or o.avancement or "entier") %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="champ champ--large">Ce qui a été fait (une ligne suffit)
+        <input name="resume" value="{{ texte_saisi }}" maxlength="300" placeholder="Ex. : correction de l'exercice 2, début de la mission 3">
+      </label>
+      <div class="actions champ--large">
+        <button type="submit" class="bouton bouton--principal">Valider la séance</button>
+        <span class="aide">« Activité terminée » la passe à « Fait (moi) » dans le suivi du référentiel.</span>
+      </div>
+    </div>
+    <div class="occurrence-details grille-2" data-visible-si="statut=annulee"{% if statut_actuel != "annulee" %} hidden{% endif %}>
+      <label class="champ">Motif d'annulation
+        <select name="motif">
+          {% for code, libelle in motifs.items() %}<option value="{{ code }}"{% if code == (motif_choisi or o.motif) %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="champ">Précision (facultatif)
+        <input name="precision" value="{{ o.resume if o.statut == 'annulee' else '' }}" maxlength="300" placeholder="Ex. : sortie au salon de l'emploi">
+      </label>
+      <div class="actions champ--large"><button type="submit" class="bouton bouton--danger">Valider l'annulation</button></div>
+    </div>
+  </form>
+</article>

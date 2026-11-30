@@ -348,3 +348,59 @@ class JourSansCours(SQLModel, table=True):
     date_debut: date
     date_fin: date
     source: str = "manuel"  # officiel | manuel
+
+
+# --- Cahier de textes (rattaché à l'année, via l'établissement ou la classe) ---------
+
+
+class OccurrenceSeance(SQLModel, table=True):
+    """Une séance de l'emploi du temps à une date donnée, à pointer dans le cahier de textes.
+
+    Les horaires, l'intitulé et le groupe sont recopiés du créneau : l'historique reste juste
+    même si l'emploi du temps change ensuite.
+
+    statut : a_valider | faite | annulee
+    avancement (faite) : entier | partie | terminee
+    motif (annulée) : greve | sortie | examen | absence | pfmp | fermeture | autre
+    """
+
+    __tablename__ = "occurrence_seance"
+    __table_args__ = (UniqueConstraint("creneau_id", "date_seance", name="uq_occurrence_seance_creneau_date"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    creneau_id: int | None = Field(default=None, foreign_key="creneau.id", ondelete="SET NULL", index=True)
+    classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    date_seance: date = Field(index=True)
+    heure_debut: time
+    heure_fin: time
+    type: str = "cours"
+    intitule: str = ""
+    salle: str = ""
+    statut: str = Field(default="a_valider", index=True)
+    motif: str = ""
+    seance_id: int | None = Field(default=None, foreign_key="seance.id", ondelete="SET NULL", index=True)
+    activite_id: int | None = Field(default=None, foreign_key="activite.id", ondelete="SET NULL", index=True)
+    avancement: str = ""
+    resume: str = ""
+    valide_le: datetime | None = None
+
+
+class EvenementHorsEDT(SQLModel, table=True):
+    """Un événement hors emploi du temps : conseil de classe, rattrapage, réunion…
+
+    type : conseil_classe | rattrapage | reunion_parents | remplacement | visite_stage | autre
+    """
+
+    __tablename__ = "evenement_hors_edt"
+
+    id: int | None = Field(default=None, primary_key=True)
+    etablissement_id: int = Field(foreign_key="etablissement.id", ondelete="CASCADE", index=True)
+    classe_id: int | None = Field(default=None, foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    type: str = "autre"
+    date_evenement: date
+    duree_min: int = 60
+    compte_dans_heures: bool = False
+    note: str = ""
+    cree_le: datetime = Field(default_factory=lambda: datetime.now(UTC))

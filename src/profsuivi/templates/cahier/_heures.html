@@ -1,0 +1,18 @@
+{# Jauge des heures faites. Variables : heures, prevu, pct_heures, libelles_cles, oob. #}
+{% import "_composants.html" as c %}
+<section id="heures-cahier" class="carte carte--jauge" aria-labelledby="titre-heures-faites"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {{ c.jauge([(pct_heures, "var(--vert)")], ((heures.total / 60) | round | int) ~ " h", "sur " ~ (prevu | duree) ~ " prévues",
+             (heures.total | duree) ~ " faites sur " ~ (prevu | duree) ~ " prévues") }}
+  <div class="legende">
+    <h2 id="titre-heures-faites">Heures faites</h2>
+    {% for cle, libelle in libelles_cles.items() if heures.par_cle.get(cle) %}
+    <div class="ligne-valeur"><span>{{ libelle }}</span><b>{{ heures.par_cle[cle] | duree }}</b></div>
+    {% else %}
+    <p class="texte-2 petit">Aucune séance faite pour l'instant.</p>
+    {% endfor %}
+    <div class="note">
+      Total : {{ heures.total | duree }}{% if heures.hors_edt %}, dont {{ heures.hors_edt | duree }} hors emploi du temps{% endif %}.
+      {% if heures.nb_annulees %}{{ heures.nb_annulees }} séance{{ "s" if heures.nb_annulees > 1 }} annulée{{ "s" if heures.nb_annulees > 1 }} ({{ heures.annulees | duree }}).{% endif %}
+    </div>
+  </div>
+</section>

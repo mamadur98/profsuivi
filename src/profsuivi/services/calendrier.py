@@ -174,6 +174,47 @@ def creneaux_du_jour(creneaux: list[Creneau], jour: date, semaine: str | None) -
     ]  # fmt: skip
 
 
+@dataclass(frozen=True)
+class Passage:
+    """Un créneau de l'emploi du temps à une date : il a lieu, sauf jour off ou période qui le concerne."""
+
+    jour: date
+    creneau: Creneau
+    off: bool = False  # vacances, jour férié, jour sans cours
+    periode: Periode | None = None  # PFMP, examen… qui concerne ce créneau
+
+    @property
+    def a_lieu(self) -> bool:
+        return not self.off and self.periode is None
+
+
+def parcourir(
+    creneaux: list[Creneau],
+    debut: date,
+    fin: date,
+    off: set[date],
+    periodes: list[Periode],
+    premiere_semaine_a: date | None,
+) -> Iterable[Passage]:
+    """Chaque créneau de chaque jour de classe entre deux dates (incluses), dans l'ordre.
+
+    premiere_semaine_a vide : pas d'alternance, tous les créneaux ont lieu chaque semaine.
+    """
+    semaines: dict[date, str] = {}
+    for jour in jours_de(debut, fin):
+        if jour.weekday() > 4:
+            continue
+        semaine = None
+        if premiere_semaine_a:
+            semaine = semaines.get(lundi(jour)) or semaines.setdefault(lundi(jour), type_semaine(jour, premiere_semaine_a, off))
+        for creneau in sorted(creneaux_du_jour(creneaux, jour, semaine), key=lambda c: c.heure_debut):
+            if jour in off:
+                yield Passage(jour, creneau, off=True)
+                continue
+            retire = next((p for p in periodes if p.date_debut <= jour <= p.date_fin and periode_concerne(p, creneau)), None)
+            yield Passage(jour, creneau, periode=retire)
+
+
 def calculer(
     creneaux: list[Creneau],
     debut: date,
@@ -184,23 +225,17 @@ def calculer(
 ) -> Bilan:
     """premiere_semaine_a vide : pas d'alternance, tous les créneaux ont lieu chaque semaine."""
     bilan = Bilan()
-    for jour in jours_de(debut, fin):
-        if jour.weekday() > 4:
-            continue
-        semaine = type_semaine(jour, premiere_semaine_a, off) if premiere_semaine_a else None
-        for creneau in creneaux_du_jour(creneaux, jour, semaine):
-            minutes = duree_min(creneau)
-            bilan.brut += minutes
-            if jour in off:
-                bilan.vacances += minutes
-                continue
-            retire = next((p for p in periodes if p.date_debut <= jour <= p.date_fin and periode_concerne(p, creneau)), None)
-            if retire:
-                bilan.periodes += minutes
-                bilan.par_periode[retire.id] = bilan.par_periode.get(retire.id, 0) + minutes
-                continue
+    for passage in parcourir(creneaux, debut, fin, off, periodes, premiere_semaine_a):
+        minutes = duree_min(passage.creneau)
+        bilan.brut += minutes
+        if passage.off:
+            bilan.vacances += minutes
+        elif passage.periode is not None:
+            bilan.periodes += minutes
+            bilan.par_periode[passage.periode.id] = bilan.par_periode.get(passage.periode.id, 0) + minutes
+        else:
             bilan.prevu += minutes
-            cle = cle_creneau(creneau)
+            cle = cle_creneau(passage.creneau)
             bilan.par_cle[cle] = bilan.par_cle.get(cle, 0) + minutes
     return bilan
 
@@ -282,6 +317,41 @@ def semaine_courante(session: Session, annee: AnneeScolaire, etablissement: Etab
     if not (etablissement.alternance_ab and etablissement.premiere_semaine_a):
         return None
     return type_semaine(jour or date.today(), etablissement.premiere_semaine_a, ensemble_off(session, annee))
+
+
+# --- Libellés et couleurs ---------------------------------------------------------
+
+
+def choix_pour(etablissement: Etablissement) -> list[tuple[str, str]]:
+    """Options « pour qui » : classe entière ou un groupe, pour chaque classe de l'établissement."""
+    plusieurs = len(etablissement.classes) > 1
+    options = []
+    for classe in etablissement.classes:
+        prefixe = f"{classe.nom} · " if plusieurs else ""
+        options.append((f"c:{classe.id}", f"{prefixe}Classe entière"))
+        options += [(f"g:{g.id}", f"{prefixe}{g.nom}") for g in classe.groupes]
+    return options
+
+
+def libelles_cles(etablissement: Etablissement) -> dict[str, str]:
+    plusieurs = len(etablissement.classes) > 1
+    libelles = {"ap": "AP / PP"}
+    for classe in etablissement.classes:
+        prefixe = f"{classe.nom} · " if plusieurs else ""
+        libelles[f"classe:{classe.id}"] = f"{prefixe}Classe entière"
+        for groupe in classe.groupes:
+            libelles[f"groupe:{groupe.id}"] = f"{prefixe}{groupe.nom}"
+    return libelles
+
+
+def couleur_creneau(creneau: Creneau, classes: dict[int, Classe]) -> str:
+    """Classe CSS de couleur : AP en violet, classe entière en orange, groupes en bleu puis vert."""
+    if creneau.type == "ap":
+        return "ap"
+    if creneau.groupe_id is None:
+        return "classe"
+    groupes = [g.id for g in classes[creneau.classe_id].groupes]
+    return f"groupe-{(groupes.index(creneau.groupe_id) % 2) + 1}" if creneau.groupe_id in groupes else "classe"
 
 
 # --- Créneaux -----------------------------------------------------------------------

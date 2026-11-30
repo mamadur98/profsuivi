@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
+from sqlmodel import Session
 
 from . import __version__, format_fr
 from .navigation import ECRANS, LOT_NOUVELLE_ANNEE, PARAMETRES, est_actif
@@ -43,6 +44,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "vacances_importees": ("Calendrier officiel importé", "Les vacances de ta zone sont enregistrées."),
     "vacances_ajoutees": ("Période sans cours ajoutée", ""),
     "vacances_supprimees": ("Période sans cours supprimée", ""),
+    "seance_pointee": ("Séance pointée", ""),
+    "seance_a_valider": ("Séance remise à valider", ""),
+    "evenement_ajoute": ("Événement ajouté", ""),
+    "evenement_supprime": ("Événement supprimé", ""),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
@@ -62,9 +67,29 @@ gabarits.env.filters.update(
 )
 
 
+def badges(request: Request) -> dict[str, int]:
+    """Pastilles du menu : le nombre de séances à valider du cahier de textes.
+
+    Les séances passées de l'emploi du temps sont générées à cette occasion : le compte est
+    toujours à jour, quel que soit l'écran ouvert. Rien pour une réponse HTMX partielle.
+    """
+    if request.headers.get("HX-Request") == "true" or not hasattr(request.app.state, "moteur"):
+        return {}
+    from .services import cahier  # import ici : les services n'ont pas besoin de web.py
+    from .services.annee import annee_active, demarrage_termine
+
+    with Session(request.app.state.moteur) as session:
+        annee = annee_active(session)
+        if annee is None or not demarrage_termine(session):
+            return {}
+        cahier.synchroniser(session, annee)
+        return {"/cahier-de-textes": cahier.nombre_a_valider(session, annee)}
+
+
 def page(request: Request, gabarit: str, contexte: dict[str, Any] | None = None, status_code: int = 200):
     complet = {
         "chemin": request.url.path,
+        "badges": badges(request),
         "flash": MESSAGES.get(request.query_params.get("ok", "")),
         "erreurs": {},
         "valeurs": {},

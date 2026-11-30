@@ -1,0 +1,4 @@
+{# Nombre de séances à valider de l'établissement. Variables : nombre_a_valider, oob. #}
+<div id="compteur-a-valider" class="compteur-a-valider{% if not nombre_a_valider %} compteur-a-valider--ok{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {%- if nombre_a_valider == 1 %}1 séance à valider{% elif nombre_a_valider %}{{ nombre_a_valider }} séances à valider{% else %}Tout est validé{% endif -%}
+</div>

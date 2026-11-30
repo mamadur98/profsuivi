@@ -1,0 +1,13 @@
+{# Réponse HTMX après un pointage : la carte devient une ligne, puis compteurs et heures (hx-swap-oob). #}
+{% import "_composants.html" as c %}
+<article id="occurrence-{{ occurrence.id }}" class="occurrence occurrence--pointee" role="status">
+  <span>{{ horaires(occurrence) }} · {{ pour_occurrence }} · {{ occurrence.intitule }}</span>
+  <span class="actions">
+    <span class="etat-seance etat-seance--{{ occurrence.statut }}">{{ libelle_etat(occurrence) }}</span>
+    <a href="/cahier-de-textes/seances/{{ occurrence.id }}" class="petit">Modifier</a>
+  </span>
+</article>
+{% set oob = true %}
+{% include "cahier/_compteur.html" %}
+{% include "cahier/_heures.html" %}
+{{ c.badge_menu(nombre_menu if nombre_menu is defined else nombre_a_valider, oob=true) }}

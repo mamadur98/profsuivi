@@ -49,3 +49,8 @@
   <div class="chiffre-valeur">{{ valeur }}</div>
 </div>
 {%- endmacro %}
+
+{# Pastille du menu : nombre de séances à valider (masquée à zéro). oob : mise à jour par HTMX. #}
+{% macro badge_menu(nombre, oob=False) -%}
+<span id="badge-cahier" class="badge-menu"{% if not nombre %} hidden{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>{{ nombre or 0 }}<span class="sr-only"> séance{{ "s" if nombre != 1 }} à valider</span></span>
+{%- endmacro %}

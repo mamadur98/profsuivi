@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">{% if etablissement %}{% for c in etablissement.classes %}{{ c.nom }} · {% endfor %}{{ etablissement.nom }}{% else %}Année {{ annee.libelle }}{% endif %}</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <div class="actions">
+    {% if etablissement %}{% include "cahier/_compteur.html" %}{% endif %}
+    {% include "emploi_du_temps/_choix_etablissement.html" %}
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Opération impossible</span><span>{{ erreur }}</span></div>{% endif %}
+
+{% if not etablissement %}
+<section class="carte">
+  <h2>Aucun établissement</h2>
+  <p class="texte-2">Ajoute d'abord ton établissement et tes classes depuis l'écran <a href="/etablissements">Établissements</a>, puis tes créneaux dans l'<a href="/emploi-du-temps">emploi du temps</a>.</p>
+</section>
+{% else %}
+<div class="mise-en-page-cahier">
+  <section id="a-valider" class="colonne-principale pile" aria-labelledby="titre-a-valider">
+    <h2 id="titre-a-valider">Séances à valider</h2>
+    {% for jour, cartes in cartes_par_jour %}
+    <h3 class="titre-jour">{{ jour_long(jour) }}</h3>
+    {% for carte in cartes %}
+    {% with occurrence=carte.occurrence, options=carte.options, choix=carte.choix, pour_occurrence=carte.pour_occurrence, couleur=carte.couleur, erreur_carte=carte.erreur_carte %}
+    {% include "cahier/_pointage.html" %}
+    {% endwith %}
+    {% endfor %}
+    {% else %}
+    <div class="carte carte--compacte">
+      <p><b>Tout est pointé.</b></p>
+      <p class="texte-2 petit">Les séances de ton <a href="/emploi-du-temps?etablissement={{ etablissement.id }}">emploi du temps</a> apparaissent ici dès qu'elles sont passées, sauf pendant les vacances, les jours fériés et les périodes sans cours (PFMP…) du <a href="/calendrier?etablissement={{ etablissement.id }}">calendrier</a>.</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  <aside class="colonne-cote pile" aria-label="Heures et événements">
+    {% include "cahier/_heures.html" %}
+
+    <form method="post" action="/cahier-de-textes/evenements" class="carte" aria-labelledby="titre-ajout-evenement" novalidate>
+      <h2 id="titre-ajout-evenement">Ajouter hors emploi du temps</h2>
+      <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+      <label class="champ">Type
+        <select name="type" data-coche-selon="#compte-evenement">
+          {% for code, (libelle, compte) in types_evenement.items() %}<option value="{{ code }}" data-coche="{{ 1 if compte else 0 }}"{% if valeurs.type == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="grille-deux-champs">
+        <label class="champ">Date<input type="date" name="date_evenement" value="{{ valeurs.date_evenement or aujourd_hui }}"></label>
+        <label class="champ">Durée<input name="duree" value="{{ valeurs.duree or '' }}" placeholder="Ex. : 1h30"></label>
+      </div>
+      <label class="champ">Pour
+        <select name="pour">
+          <option value="">Pas de classe précise</option>
+          {% for code, libelle in choix_pour %}<option value="{{ code }}"{% if valeurs.pour == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="champ">Note (facultatif)<input name="note" value="{{ valeurs.note or '' }}" maxlength="300"></label>
+      <label class="case"><input type="checkbox" id="compte-evenement" name="compte" value="1"{% if valeurs.compte %} checked{% endif %}> Compter dans mes heures</label>
+      <button type="submit" class="bouton bouton--principal">Ajouter</button>
+    </form>
+
+    <section id="evenements" class="carte" aria-labelledby="titre-evenements">
+      <h2 id="titre-evenements">Événements ajoutés</h2>
+      {% for e in evenements %}
+      <div class="evenement">
+        <div>
+          <b>{{ libelle_evenement(e) }}</b>{% if e.classe_id %} · {{ noms.get((e.classe_id, e.groupe_id), "") }}{% endif %}
+          <span class="texte-2 petit bloc">{{ jour_court(e.date_evenement) }} · {{ e.duree_min | duree }} · {{ "compté dans mes heures" if e.compte_dans_heures else "hors heures de cours" }}{% if e.note %} · {{ e.note }}{% endif %}</span>
+        </div>
+        <form method="post" action="/cahier-de-textes/evenements/{{ e.id }}/supprimer" data-confirmer="Supprimer cet événement ?">
+          <button type="submit" class="bouton--lien-danger petit">Supprimer</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="texte-2 petit">Aucun pour l'instant : conseils de classe, rattrapages, réunions…</p>
+      {% endfor %}
+    </section>
+
+    <form method="post" action="/cahier-de-textes/recap" class="carte" aria-labelledby="titre-recap">
+      <h2 id="titre-recap">Récapitulatif mensuel</h2>
+      <p class="aide">Un PDF de tes heures du mois : séances faites, annulées avec leur motif, et hors emploi du temps.</p>
+      <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+      <label class="champ">Mois
+        <select name="mois">{% for m in mois_possibles %}<option value="{{ m }}"{% if m == mois %} selected{% endif %}>{{ nom_mois(m) | capitalize }}</option>{% endfor %}</select>
+      </label>
+      {% if choix_pour | length > 1 %}
+      <label class="champ">Pour
+        <select name="pour">
+          <option value="tous">Toutes mes séances</option>
+          {% for code, libelle in choix_pour %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <button type="submit" class="bouton bouton--sombre">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Télécharger le PDF
+      </button>
+      <p class="aide">Une copie est rangée dans le dossier <code>fichiers/exports</code> de tes données.</p>
+    </form>
+  </aside>
+</div>
+
+<section id="historique" class="carte" aria-labelledby="titre-historique">
+  <div class="titre-carte">
+    <h2 id="titre-historique">Historique</h2>
+    <span class="texte-2 petit">
+      {{ heures_filtre.nb_faites }} séance{{ "s" if heures_filtre.nb_faites > 1 }} faite{{ "s" if heures_filtre.nb_faites > 1 }} ({{ heures_filtre.faites | duree }})
+      · {{ heures_filtre.nb_annulees }} annulée{{ "s" if heures_filtre.nb_annulees > 1 }} ({{ heures_filtre.annulees | duree }})
+    </span>
+  </div>
+  <div class="filtres">
+    {% if choix_pour | length > 1 %}
+    <nav class="pastilles" aria-label="Groupe">
+      {% for code, libelle in [("tous", "Tous")] + choix_pour %}
+      <a class="pastille-filtre{% if code == pour %} actif" aria-current="true{% endif %}" href="/cahier-de-textes?etablissement={{ etablissement.id }}&pour={{ code }}&mois={{ mois }}#historique">{{ libelle }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <form method="get" action="/cahier-de-textes#historique" class="selecteur">
+      <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+      <input type="hidden" name="pour" value="{{ pour }}">
+      <label class="champ">Mois
+        <select name="mois" onchange="this.form.submit()">
+          <option value="tous"{% if mois == "tous" %} selected{% endif %}>Tous les mois</option>
+          {% for m in mois_possibles %}<option value="{{ m }}"{% if m == mois %} selected{% endif %}>{{ nom_mois(m) | capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit" class="bouton bouton--secondaire">Afficher</button></noscript>
+    </form>
+  </div>
+  <div class="lignes">
+    {% for o in historique %}
+    <div class="ligne">
+      <span>
+        <b>{{ jour_court(o.date_seance) }}</b> · {{ horaires(o) }} · {{ noms.get((o.classe_id, o.groupe_id), "") }}
+        <span class="texte-2 petit bloc">{{ fait(o) }}{% if o.resume %} · {{ o.resume }}{% endif %}</span>
+      </span>
+      <span class="actions">
+        <span class="etat-seance etat-seance--{{ o.statut }}">{{ libelle_etat(o) }}</span>
+        <a href="/cahier-de-textes/seances/{{ o.id }}" class="petit">Modifier</a>
+      </span>
+    </div>
+    {% else %}
+    <p class="texte-2">Aucune séance pointée{% if mois != "tous" %} en {{ nom_mois(mois) }}{% endif %}.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

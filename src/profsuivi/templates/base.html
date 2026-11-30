@@ -1,4 +1,5 @@
 {% extends "squelette.html" %}
+{% import "_composants.html" as c %}
 {% block corps %}
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
@@ -15,7 +16,7 @@
   <nav id="menu" class="menu" aria-label="Menu principal">
     <a class="logo" href="/">ProfSuivi</a>
     {% for e in navigation %}
-    <a href="{{ e.chemin }}" class="menu-lien{% if est_actif(e, chemin) %} actif" aria-current="page{% endif %}">{{ e.titre }}</a>
+    <a href="{{ e.chemin }}" class="menu-lien{% if est_actif(e, chemin) %} actif" aria-current="page{% endif %}">{{ e.titre }}{% if e.chemin == "/cahier-de-textes" %}{{ c.badge_menu((badges or {}).get(e.chemin, 0)) }}{% endif %}</a>
     {% endfor %}
     <div class="menu-espace"></div>
     <a href="{{ ecran_parametres.chemin }}" class="menu-lien{% if est_actif(ecran_parametres, chemin) %} actif" aria-current="page{% endif %}">{{ ecran_parametres.titre }}</a>

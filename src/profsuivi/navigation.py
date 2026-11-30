@@ -75,6 +75,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Historique filtrable par groupe et par mois",
             "Récapitulatif mensuel des heures en PDF",
         ),
+        construit=True,
     ),
     Ecran(
         "/bibliotheque",
