@@ -1,0 +1,21 @@
+{# Champs d'un créneau. Variables : v (valeurs), choix_pour, jours, semaines, types, alternance. #}
+<div class="grille-3">
+  <label class="champ">Jour
+    <select name="jour">{% for nom in jours %}<option value="{{ loop.index0 }}"{% if v.jour | int == loop.index0 %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select>
+  </label>
+  <label class="champ">Début<input name="debut" value="{{ v.debut or '' }}" placeholder="8h00" inputmode="numeric"></label>
+  <label class="champ">Fin<input name="fin" value="{{ v.fin or '' }}" placeholder="9h55" inputmode="numeric"></label>
+  <label class="champ">Pour
+    <select name="pour">{% for code, libelle in choix_pour %}<option value="{{ code }}"{% if v.pour == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+  </label>
+  <label class="champ">Type
+    <select name="type">{% for code, libelle in types.items() %}<option value="{{ code }}"{% if v.type == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+  </label>
+  {% if alternance %}
+  <label class="champ">Semaine
+    <select name="semaine">{% for code, libelle in semaines.items() %}<option value="{{ code }}"{% if v.semaine == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+  </label>
+  {% else %}<input type="hidden" name="semaine" value="AB">{% endif %}
+  <label class="champ">Intitulé<input name="intitule" value="{{ v.intitule or '' }}" placeholder="Ex. : Gestion-administration"></label>
+  <label class="champ">Salle<input name="salle" value="{{ v.salle or '' }}" placeholder="Ex. : B12"></label>
+</div>

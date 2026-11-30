@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}Créneau{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/emploi-du-temps?etablissement={{ etablissement.id }}">Emploi du temps</a> › {{ etablissement.nom }}</div>
+    <h1>{{ jours[creneau.jour] }} {{ heure(creneau.heure_debut) }}–{{ heure(creneau.heure_fin) }}</h1>
+  </div>
+</header>
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Enregistrement impossible</span><span>{{ erreur }}</span></div>{% endif %}
+<form method="post" action="/emploi-du-temps/creneaux/{{ creneau.id }}" class="carte" novalidate>
+  {% set v = {"jour": creneau.jour, "debut": heure(creneau.heure_debut), "fin": heure(creneau.heure_fin), "pour": pour, "type": creneau.type, "semaine": creneau.semaine, "intitule": creneau.intitule, "salle": creneau.salle} %}
+  {% include "emploi_du_temps/_champs_creneau.html" %}
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--secondaire" href="/emploi-du-temps?etablissement={{ etablissement.id }}">Annuler</a>
+  </div>
+</form>
+<form method="post" action="/emploi-du-temps/creneaux/{{ creneau.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer ce créneau ?">
+  <button type="submit" class="bouton bouton--danger">Supprimer le créneau</button>
+</form>
+{% endblock %}

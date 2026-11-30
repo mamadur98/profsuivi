@@ -4,7 +4,7 @@ Toute modification de ce fichier demande une migration Alembic
 (voir CLAUDE.md, section « Base de données »).
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
@@ -34,6 +34,7 @@ class AnneeScolaire(SQLModel, table=True):
     libelle: str
     active: bool = False
     archivee: bool = False
+    zone_vacances: str = Field(default="", sa_column_kwargs={"server_default": ""})  # A, B ou C
 
 
 class Reglage(SQLModel, table=True):
@@ -62,6 +63,8 @@ class Etablissement(SQLModel, table=True):
     date_fin: date | None = None
     fin_inconnue: bool = False
     infos_pratiques: str = ""
+    alternance_ab: bool = Field(default=False, sa_column_kwargs={"server_default": "0"})
+    premiere_semaine_a: date | None = None  # un jour quelconque de la première semaine A
 
     classes: list["Classe"] = Relationship(
         back_populates="etablissement",
@@ -292,3 +295,56 @@ class StatutSeance(SQLModel, table=True):
     classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
     groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
     statut: str = "a_faire"
+
+
+# --- Emploi du temps et calendrier (rattachés à l'année) ----------------------------
+
+
+class Creneau(SQLModel, table=True):
+    """Un créneau de l'emploi du temps : jour (0 = lundi), horaires, semaine A, B ou les deux.
+
+    groupe vide : classe entière. type : cours | projet | ap
+    """
+
+    __tablename__ = "creneau"
+
+    id: int | None = Field(default=None, primary_key=True)
+    classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    jour: int
+    heure_debut: time
+    heure_fin: time
+    semaine: str = "AB"
+    type: str = "cours"
+    intitule: str = ""
+    salle: str = ""
+
+
+class Periode(SQLModel, table=True):
+    """Une période sans cours pour une classe ou un groupe (PFMP, examen blanc, épreuves…)."""
+
+    __tablename__ = "periode"
+
+    id: int | None = Field(default=None, primary_key=True)
+    classe_id: int = Field(foreign_key="classe.id", ondelete="CASCADE", index=True)
+    groupe_id: int | None = Field(default=None, foreign_key="groupe.id", ondelete="CASCADE", index=True)
+    type: str = "pfmp"  # pfmp | examen_blanc | epreuves | autre
+    libelle: str = ""
+    date_debut: date
+    date_fin: date
+
+
+class JourSansCours(SQLModel, table=True):
+    """Vacances scolaires (importées ou saisies) et autres jours sans cours de l'établissement.
+
+    Dates locales incluses : du premier au dernier jour sans cours.
+    """
+
+    __tablename__ = "jour_sans_cours"
+
+    id: int | None = Field(default=None, primary_key=True)
+    annee_id: int = Field(foreign_key="annee_scolaire.id", ondelete="CASCADE", index=True)
+    libelle: str
+    date_debut: date
+    date_fin: date
+    source: str = "manuel"  # officiel | manuel

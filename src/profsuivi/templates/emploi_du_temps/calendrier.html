@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">{% if etablissement %}{{ etablissement.nom }} · {% endif %}Année {{ annee.libelle }}</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <div class="actions">{% include "emploi_du_temps/_choix_etablissement.html" %}</div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Opération impossible</span><span>{{ erreur }}</span></div>{% endif %}
+
+{% if etablissement %}
+<section class="carte carte--jauge" aria-labelledby="titre-heures">
+  <div class="legende">
+    <h2 id="titre-heures">Heures prévues</h2>
+    <p class="texte-2">Du {{ debut | jour }} au {{ fin | jour }}{% if etablissement.fin_inconnue or not etablissement.date_fin %} (fin de l'année scolaire){% endif %}.</p>
+    {% if not a_des_creneaux %}<p class="aide">Ajoute tes créneaux dans l'<a href="/emploi-du-temps?etablissement={{ etablissement.id }}">emploi du temps</a> pour calculer tes heures.</p>{% endif %}
+  </div>
+  <div class="calcul-heures">
+    <div class="ligne-valeur"><span>Emploi du temps sur la période</span><b>{{ bilan.brut | duree }}</b></div>
+    <div class="ligne-valeur"><span>Vacances, jours fériés, jours sans cours</span><b>− {{ bilan.vacances | duree }}</b></div>
+    <div class="ligne-valeur"><span>PFMP et périodes sans cours</span><b>− {{ bilan.periodes | duree }}</b></div>
+    <div class="ligne-valeur total"><span>Heures prévues</span><b>{{ bilan.prevu | duree }}</b></div>
+    {% for cle, libelle in libelles_cles.items() if bilan.par_cle.get(cle) %}
+    <div class="ligne-valeur petit texte-2"><span>dont {{ libelle }}</span><span>{{ bilan.par_cle[cle] | duree }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<form method="post" action="/calendrier/remplacement" class="carte" aria-labelledby="titre-remplacement" novalidate>
+  <h2 id="titre-remplacement">Mon remplacement</h2>
+  <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+  <div class="grille-3">
+    <label class="champ">Début<input type="date" name="date_debut" value="{{ etablissement.date_debut or '' }}"></label>
+    <label class="champ">Fin<input type="date" name="date_fin" id="fin-remplacement" value="{{ etablissement.date_fin or '' }}"{% if etablissement.fin_inconnue %} disabled{% endif %}></label>
+    <label class="case"><input type="checkbox" name="fin_inconnue" value="1" data-desactive="#fin-remplacement"{% if etablissement.fin_inconnue %} checked{% endif %}> Fin pas encore connue</label>
+  </div>
+  <p class="aide">Sans date de fin, le calcul va jusqu'à la fin de l'année scolaire. Titulaire ? Laisse les dates vides.</p>
+  <div class="actions"><button type="submit" class="bouton bouton--secondaire">Enregistrer</button></div>
+</form>
+
+<section id="periodes" class="carte" aria-labelledby="titre-periodes">
+  <h2 id="titre-periodes">Stages (PFMP) et périodes sans cours</h2>
+  {% if periodes %}
+  <div class="lignes">
+    {% for p in periodes %}
+    <div class="ligne">
+      <span><b>{{ p.libelle }}</b> · {{ libelles_pour[pour_de(p)] }}<span class="texte-2 petit bloc">Du {{ p.date_debut | jour }} au {{ p.date_fin | jour }}</span></span>
+      <span class="actions">
+        <span class="badge badge--classe">− {{ bilan.par_periode.get(p.id, 0) | duree }}</span>
+        <form method="post" action="/calendrier/periodes/{{ p.id }}/supprimer" data-confirmer="Supprimer cette période ?"><button type="submit" class="bouton--lien-danger">Supprimer</button></form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="texte-2">Aucune période pour l'instant.</p>{% endif %}
+  <form method="post" action="/calendrier/periodes" class="formulaire-ajout" novalidate>
+    <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+    <label class="champ">Type<select name="type">{% for code, libelle in types_periode.items() %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select></label>
+    <label class="champ">Qui est concerné<select name="pour">{% for code, libelle in choix_pour %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select></label>
+    <label class="champ">Début<input type="date" name="date_debut"></label>
+    <label class="champ">Fin<input type="date" name="date_fin"></label>
+    <label class="champ">Nom (facultatif)<input name="libelle" placeholder="Ex. : PFMP 2"></label>
+    <button type="submit" class="bouton bouton--contour">+ Ajouter</button>
+  </form>
+  <p class="aide">Les séances qui tombent pendant ces périodes ne sont pas comptées dans tes heures prévues (et ne seront pas à valider dans le cahier de textes).</p>
+</section>
+{% endif %}
+
+<section id="vacances" class="carte" aria-labelledby="titre-vacances">
+  <h2 id="titre-vacances">Vacances scolaires et jours fériés</h2>
+  <form method="post" action="/calendrier/vacances/importer" class="formulaire-ajout">
+    <input type="hidden" name="etablissement" value="{{ etablissement.id if etablissement else '' }}">
+    <label class="champ">Zone<select name="zone">{% for z in zones %}<option value="{{ z }}"{% if annee.zone_vacances == z %} selected{% endif %}>Zone {{ z }}</option>{% endfor %}</select></label>
+    <button type="submit" class="bouton bouton--principal">Importer le calendrier officiel</button>
+  </form>
+  <p class="aide">Source : calendrier scolaire de data.education.gouv.fr (connexion Internet nécessaire ; seules l'année et la zone sont envoyées). Un nouvel import remplace les vacances déjà importées.</p>
+  {% if sans_cours %}
+  <div class="lignes">
+    {% for v in sans_cours %}
+    <div class="ligne">
+      <span><b>{{ v.libelle }}</b><span class="texte-2 petit bloc">Du {{ v.date_debut | jour }} au {{ v.date_fin | jour }}</span></span>
+      <span class="actions">
+        <span class="badge {{ 'badge--validee' if v.source == 'officiel' else 'badge--a-faire' }}">{{ "Calendrier officiel" if v.source == "officiel" else "Ajouté à la main" }}</span>
+        <form method="post" action="/calendrier/vacances/{{ v.id }}/supprimer"><input type="hidden" name="etablissement" value="{{ etablissement.id if etablissement else '' }}"><button type="submit" class="bouton--lien-danger">Supprimer</button></form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="texte-2">Aucune vacance enregistrée : importe le calendrier officiel ou ajoute-les à la main.</p>{% endif %}
+  <details>
+    <summary>Ajouter des vacances ou un jour sans cours à la main</summary>
+    <form method="post" action="/calendrier/vacances" class="formulaire-ajout" novalidate>
+      <input type="hidden" name="etablissement" value="{{ etablissement.id if etablissement else '' }}">
+      <label class="champ">Nom<input name="libelle" placeholder="Ex. : Vacances de Noël, journée banalisée"></label>
+      <label class="champ">Premier jour<input type="date" name="date_debut"></label>
+      <label class="champ">Dernier jour<input type="date" name="date_fin"></label>
+      <button type="submit" class="bouton bouton--contour">+ Ajouter</button>
+    </form>
+  </details>
+  <details>
+    <summary>Jours fériés ({{ feries | length }}, comptés automatiquement)</summary>
+    <ul class="liste-puces petit">{% for jour, nom in feries.items() %}<li>{{ nom }} : {{ jour | jour }}</li>{% endfor %}</ul>
+  </details>
+</section>
+{% endblock %}

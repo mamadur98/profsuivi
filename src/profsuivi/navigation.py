@@ -37,6 +37,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Saisie manuelle des créneaux, ou import depuis une photo",
             "Totaux d'heures de la semaine",
         ),
+        construit=True,
     ),
     Ecran(
         "/referentiel",
@@ -99,6 +100,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Vacances scolaires et jours fériés, selon la zone",
             "Calcul des heures prévues",
         ),
+        construit=True,
     ),
     Ecran(
         "/entreprises",

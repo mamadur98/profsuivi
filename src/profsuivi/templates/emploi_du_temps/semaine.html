@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">{% if etablissement %}{{ etablissement.nom }}{% if alternance %} · cette semaine : semaine {{ semaine_courante }}{% endif %}{% else %}Année {{ annee.libelle }}{% endif %}</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <div class="actions">
+    {% include "emploi_du_temps/_choix_etablissement.html" %}
+    <button type="button" class="bouton bouton--secondaire" disabled title="Arrive avec les fonctions IA (lot 9)">Importer depuis une photo</button>
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Enregistrement impossible</span><span>{{ erreur }}</span></div>{% endif %}
+
+{% if not etablissement %}
+<section class="carte"><p>Ajoute d'abord un établissement et une classe depuis l'écran <a href="/etablissements">Établissements</a>.</p></section>
+{% elif not etablissement.classes %}
+<section class="carte"><p>Ajoute d'abord une classe à {{ etablissement.nom }} depuis l'écran <a href="/etablissements/{{ etablissement.id }}#classes">Établissements</a>.</p></section>
+{% else %}
+
+{% if alternance %}
+<nav class="pastilles" aria-label="Semaine">
+  {% for s in ("A", "B") %}<a class="pastille-filtre{% if s == semaine %} actif" aria-current="true{% endif %}" href="/emploi-du-temps?etablissement={{ etablissement.id }}&semaine={{ s }}">Semaine {{ s }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+<section class="semaine" aria-label="Créneaux de la semaine{% if semaine %} {{ semaine }}{% endif %}">
+  {% for colonne in colonnes %}
+  <div class="jour">
+    <h2 class="jour-titre">{{ jours[loop.index0] }}</h2>
+    {% for c in colonne %}
+    <a class="creneau creneau--{{ couleurs[c.id] }}" href="/emploi-du-temps/creneaux/{{ c.id }}">
+      <span class="creneau-heures">{{ heure(c.heure_debut) }}–{{ heure(c.heure_fin) }}{% if alternance and c.semaine != "AB" %} · sem. {{ c.semaine }}{% endif %}</span>
+      <b>{{ c.intitule }}</b>
+      <span class="creneau-bas"><span>{{ libelles_pour[pour_de(c)] }}{% if c.type == "ap" %} · AP{% endif %}</span><span>{{ c.salle }}</span></span>
+    </a>
+    {% else %}<p class="texte-2 petit">—</p>{% endfor %}
+  </div>
+  {% endfor %}
+</section>
+
+<section class="grille-chiffres" aria-label="Totaux de la semaine">
+  <div class="chiffre"><div class="chiffre-label">Total{% if semaine %} semaine {{ semaine }}{% endif %}</div><div class="chiffre-valeur">{{ totaux.total | duree }}</div></div>
+  {% for cle, libelle in libelles_cles.items() if totaux.get(cle) %}
+  <div class="chiffre"><div class="chiffre-label">{{ libelle }}</div><div class="chiffre-valeur">{{ totaux[cle] | duree }}</div></div>
+  {% endfor %}
+</section>
+
+<div class="grille">
+  <form method="post" action="/emploi-du-temps/creneaux" class="carte" aria-labelledby="titre-ajout" novalidate>
+    <h2 id="titre-ajout">Ajouter un créneau</h2>
+    <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+    {% with v = valeurs %}{% include "emploi_du_temps/_champs_creneau.html" %}{% endwith %}
+    <div class="actions"><button type="submit" class="bouton bouton--principal">Ajouter</button></div>
+  </form>
+
+  <form method="post" action="/emploi-du-temps/alternance" class="carte" aria-labelledby="titre-alternance" novalidate>
+    <h2 id="titre-alternance">Alternance semaine A / semaine B</h2>
+    <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+    <label class="case"><input type="checkbox" name="active" value="1"{% if etablissement.alternance_ab %} checked{% endif %}> Mon établissement alterne semaines A et B</label>
+    <label class="champ">Un jour de la première semaine A
+      <input type="date" name="premiere_semaine_a" value="{{ etablissement.premiere_semaine_a or '' }}">
+    </label>
+    <p class="aide">Ensuite, les semaines alternent toutes seules, en sautant les semaines de vacances (importe-les dans <a href="/calendrier">Calendrier & stages</a>).</p>
+    <div class="actions"><button type="submit" class="bouton bouton--secondaire">Enregistrer</button></div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

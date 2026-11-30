@@ -516,3 +516,25 @@ details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: v
 .etape-methodo--nouvelle { border-style: dashed; }
 .grille-etape { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; }
 @media (max-width: 599px) { .grille-etape { grid-template-columns: 1fr; } }
+
+/* ---------- Emploi du temps et calendrier ---------- */
+
+.semaine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 899px) { .semaine { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); } }
+.jour { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.jour-titre { padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--texte-2); text-transform: uppercase; letter-spacing: .04em; }
+.creneau {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 12px; border-radius: 10px; border-left: 4px solid;
+  background: var(--carte); color: var(--texte); font-size: 13px;
+}
+.creneau:hover { color: var(--texte); text-decoration: none; box-shadow: 0 0 0 1px var(--gris-bordure); }
+.creneau b { font-size: 14px; }
+.creneau-heures { font-weight: 600; color: var(--texte-2); }
+.creneau-bas { display: flex; justify-content: space-between; gap: 6px; color: var(--texte-2); }
+.creneau--groupe-1 { border-color: var(--groupe-1); background: var(--bleu-pale); }
+.creneau--groupe-2 { border-color: var(--groupe-2); background: var(--vert-pale); }
+.creneau--classe { border-color: var(--classe-entiere); background: var(--orange-pale); }
+.creneau--ap { border-color: var(--ap); background: var(--violet-pale); }
+.calcul-heures { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; }
+.calcul-heures .total { padding-top: 8px; border-top: 1px solid var(--gris-ligne); font-size: 16px; }

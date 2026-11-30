@@ -34,6 +34,15 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "dossier_enregistre": ("Dossier enregistré", ""),
     "dossier_supprime": ("Dossier supprimé", ""),
     "methodologie_enregistree": ("Méthodologie enregistrée", ""),
+    "creneau_ajoute": ("Créneau ajouté", ""),
+    "creneau_modifie": ("Créneau modifié", ""),
+    "creneau_supprime": ("Créneau supprimé", ""),
+    "alternance_enregistree": ("Alternance enregistrée", ""),
+    "periode_ajoutee": ("Période ajoutée", ""),
+    "periode_supprimee": ("Période supprimée", ""),
+    "vacances_importees": ("Calendrier officiel importé", "Les vacances de ta zone sont enregistrées."),
+    "vacances_ajoutees": ("Période sans cours ajoutée", ""),
+    "vacances_supprimees": ("Période sans cours supprimée", ""),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
