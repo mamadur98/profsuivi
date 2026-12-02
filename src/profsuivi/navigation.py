@@ -64,6 +64,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Corrigé et barème, sujets A / B, version adaptée",
             "Export Word et PDF",
         ),
+        construit=True,
     ),
     Ecran(
         "/cahier-de-textes",
@@ -115,6 +116,7 @@ ECRANS: tuple[Ecran, ...] = (
             "Entreprise « fil rouge » réutilisable sur plusieurs séances",
             "Documents générés avec chaque entreprise",
         ),
+        construit=True,
     ),
     Ecran(
         "/etablissements",

@@ -15,6 +15,7 @@ from starlette.background import BackgroundTask
 
 from ..db import obtenir_session
 from ..navigation import PARAMETRES
+from ..services import ia
 from ..services.annee import enregistrer_profil, lire_profil
 from ..services.erreurs import ErreursSaisie
 from ..services.explorateur import ouvrir_dans_explorateur
@@ -37,6 +38,8 @@ def _afficher(
     auto: str | None = None,
     profil: dict | None = None,
     erreurs: dict | None = None,
+    erreur_cle: str | None = None,
+    test_cle: tuple[bool, str] | None = None,
     status_code: int = 200,
 ):
     emplacements = request.app.state.emplacements
@@ -55,6 +58,9 @@ def _afficher(
             "auto": auto,
             "profil": profil,
             "erreurs": erreurs or {},
+            "erreur_cle": erreur_cle,
+            "test_cle": test_cle,
+            "cle_enregistree": ia.cle_masquee(cle) if (cle := ia.lire_cle(emplacements)) else "",
         },
         status_code=status_code,
     )
@@ -136,3 +142,30 @@ def ouvrir_dossier(request: Request) -> RedirectResponse:
     racine: Path = request.app.state.emplacements.racine
     ouvrir_dans_explorateur(racine)
     return RedirectResponse("/parametres", status_code=303)
+
+
+# --- Clé API Claude -----------------------------------------------------------------
+
+
+@router.post("/cle", response_class=HTMLResponse)
+def enregistrer_la_cle(request: Request, cle: str = Form("")):
+    try:
+        ia.enregistrer_cle(request.app.state.emplacements, cle)
+    except ia.ErreurIA as erreur:
+        return _afficher(request, erreur_cle=str(erreur), status_code=400)
+    return RedirectResponse("/parametres?ok=cle_enregistree#cle-api", status_code=303)
+
+
+@router.post("/cle/tester", response_class=HTMLResponse)
+def tester_la_cle(request: Request):
+    try:
+        ia.tester_cle(ia.lire_cle(request.app.state.emplacements))
+    except ia.ErreurIA as erreur:
+        return _afficher(request, test_cle=(False, str(erreur)))
+    return _afficher(request, test_cle=(True, f"ProfSuivi peut utiliser le modèle {ia.MODELE}."))
+
+
+@router.post("/cle/supprimer")
+def supprimer_la_cle(request: Request):
+    ia.supprimer_cle(request.app.state.emplacements)
+    return RedirectResponse("/parametres?ok=cle_supprimee#cle-api", status_code=303)

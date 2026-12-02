@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}{{ document.titre }}{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/generateur">Générateur</a> · {{ resume }} · {{ date_courte(document) }}</div>
+    <h1>{{ document.titre }}</h1>
+  </div>
+  <div class="actions">
+    {% for format, libelle in [("docx", "Export Word"), ("pdf", "Export PDF")] %}
+    <form method="post" action="/generateur/documents/{{ document.id }}/export">
+      <input type="hidden" name="format" value="{{ format }}"><input type="hidden" name="partie" value="sujet">
+      <button type="submit" class="bouton {{ 'bouton--sombre' if format == 'pdf' else 'bouton--secondaire' }}">{{ libelle }}</button>
+    </form>
+    {% endfor %}
+    {% if document.corrige %}
+    {% for format, libelle in [("docx", "Corrigé Word"), ("pdf", "Corrigé PDF")] %}
+    <form method="post" action="/generateur/documents/{{ document.id }}/export">
+      <input type="hidden" name="format" value="{{ format }}"><input type="hidden" name="partie" value="corrige">
+      <button type="submit" class="bouton bouton--secondaire">{{ libelle }}</button>
+    </form>
+    {% endfor %}
+    {% endif %}
+  </div>
+</header>
+
+<div class="tuiles">
+  <div class="tuile"><span class="tuile-libelle">Activité</span>{% if activite %}{{ activite.code }} · {{ activite.intitule }}{% else %}—{% endif %}</div>
+  <div class="tuile"><span class="tuile-libelle">Entreprise</span>{% if entreprise %}<a href="/entreprises?id={{ entreprise.id }}">{{ entreprise.nom }}</a> · {{ "réelle" if entreprise.reelle else "fictive" }}{% else %}Sans entreprise{% endif %}</div>
+  {% if seance %}<div class="tuile"><span class="tuile-libelle">Séance de départ</span><a href="/bibliotheque/seances/{{ seance.id }}">Séance {{ seance.numero }} · {{ seance.titre }}</a></div>{% endif %}
+  {% if document.demande %}<div class="tuile"><span class="tuile-libelle">Ta demande</span>{{ document.demande }}</div>{% endif %}
+</div>
+
+{% if parties | length > 1 %}
+<nav class="pastilles" aria-label="Parties du document">
+  {% for code, libelle, _ in parties %}
+  <a class="pastille-filtre{% if choisie and code == choisie[0] %} actif" aria-current="true{% endif %}" href="?vue={{ code }}">{{ "Voir le corrigé" if code == "corrige" else libelle }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+<article class="feuille" aria-label="Aperçu">{{ apercu }}</article>
+
+<form method="post" action="/generateur/documents/{{ document.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer ce document ?">
+  <button type="submit" class="bouton bouton--danger">Supprimer ce document</button>
+  <span class="aide">Les fichiers Word et PDF déjà exportés restent dans le dossier fichiers/generes de tes données.</span>
+</form>
+{% endblock %}

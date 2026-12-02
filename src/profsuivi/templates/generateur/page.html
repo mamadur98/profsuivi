@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Exercices, fiches d'activité, contrôles et sujets type examen, à partir de tes cours</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Génération impossible</span><span>{{ erreur }}</span></div>{% endif %}
+{% if not ia_active %}
+<div class="alerte alerte--info"><span class="alerte-titre">Clé API nécessaire</span><span>Le générateur utilise l'IA Claude. Ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a> pour l'activer.</span></div>
+{% endif %}
+
+<div class="deux-colonnes">
+  <form method="post" action="/generateur" class="carte colonne-fiche" data-attente="Génération en cours… (une à deux minutes)" novalidate>
+    <label class="champ">Ta demande
+      <textarea name="texte" rows="3" placeholder="Ex. : fais-moi un contrôle type BC2 sur l'activité 2.1">{{ valeurs.texte or "" }}</textarea>
+    </label>
+
+    <fieldset class="groupe-champs groupe-champs--nu">
+      <legend>Type de document</legend>
+      <div class="choix-pilules">
+        {% for code, libelle in types.items() %}
+        <input type="radio" id="type-{{ code }}" name="type" value="{{ code }}"{% if valeurs.type == code %} checked{% endif %}>
+        <label for="type-{{ code }}" class="pilule">{{ libelle }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="grille-2">
+      <label class="champ">Source
+        <select name="source">
+          <option value="">Aucune source précise (d'après ta demande)</option>
+          {% for groupe, options in sources %}
+          <optgroup label="{{ groupe }}">{% for code, libelle in options %}<option value="{{ code }}"{% if valeurs.source == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</optgroup>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="champ">Format
+        <select name="format">{% for code, libelle in formats.items() %}<option value="{{ code }}"{% if valeurs.format == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+      </label>
+      <label class="champ">Durée
+        <select name="duree_min">{% for minutes, libelle in durees.items() %}<option value="{{ minutes }}"{% if valeurs.duree_min == minutes %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+      </label>
+      <label class="champ">Noté
+        <select name="bareme">{% for code, libelle in baremes.items() %}<option value="{{ code }}"{% if valeurs.bareme == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+      </label>
+    </div>
+
+    <fieldset class="groupe-champs groupe-champs--nu">
+      <legend>Contexte de l'entreprise</legend>
+      <div class="choix-segment">
+        {% for code, libelle in modes.items() %}
+        <input type="radio" id="mode-{{ code }}" name="mode_entreprise" value="{{ code }}" data-commande-visibilite{% if valeurs.mode_entreprise == code %} checked{% endif %}>
+        <label for="mode-{{ code }}">{{ libelle }}</label>
+        {% endfor %}
+      </div>
+      <div class="pile pile--serree" data-visible-si="mode_entreprise=reelle"{% if valeurs.mode_entreprise != "reelle" %} hidden{% endif %}>
+        <label class="champ">Entreprise de ta banque
+          <select name="entreprise_reelle">
+            <option value="">Une autre entreprise (ou laisse l'appli en proposer une)</option>
+            {% for e in entreprises if e.reelle %}<option value="{{ e.id }}"{% if valeurs.entreprise_id == e.id %} selected{% endif %}>{{ e.nom }}{% if e.fil_rouge %} · fil rouge{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="champ">Ou son nom (facultatif)<input name="entreprise_nom" value="{{ valeurs.entreprise_nom or '' }}" placeholder="Ex. : une enseigne connue de tes élèves"></label>
+        <p class="aide">Seules ses infos publiques générales sont utilisées (secteur, activité, organisation). Les chiffres sont simplifiés et fictifs, avec la mention « Chiffres fictifs à but pédagogique ».</p>
+      </div>
+      <div class="pile pile--serree" data-visible-si="mode_entreprise=fictive"{% if valeurs.mode_entreprise != "fictive" %} hidden{% endif %}>
+        <label class="champ">Entreprise fictive
+          <select name="entreprise_fictive">
+            <option value="">Invente une nouvelle entreprise (elle sera ajoutée à ta banque)</option>
+            {% for e in entreprises if not e.reelle %}<option value="{{ e.id }}"{% if valeurs.entreprise_id == e.id %} selected{% endif %}>{{ e.nom }}{% if e.fil_rouge %} · fil rouge{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="aide">Ses chiffres restent les mêmes d'un document à l'autre.</p>
+      </div>
+    </fieldset>
+
+    <div class="pile pile--serree">
+      <label class="case"><input type="checkbox" name="corrige" value="1"{% if valeurs.corrige %} checked{% endif %}> Générer le corrigé et le barème</label>
+      <label class="case"><input type="checkbox" name="deux_sujets" value="1"{% if valeurs.deux_sujets %} checked{% endif %}> Deux sujets (A et B)</label>
+      <label class="case"><input type="checkbox" name="adaptee" value="1"{% if valeurs.adaptee %} checked{% endif %}> Version adaptée (DYS, tiers-temps)</label>
+    </div>
+
+    <button type="submit" class="bouton bouton--principal bouton--grand"{% if not ia_active %} disabled aria-describedby="aide-cle"{% endif %}>Générer</button>
+    {% if not ia_active %}<p id="aide-cle" class="aide">Ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a> pour générer.</p>{% endif %}
+    <p class="aide">L'IA reçoit ta demande, le texte des cours de la source, les compétences du référentiel, ta méthodologie et l'entreprise. Aucune donnée d'élève.</p>
+  </form>
+
+  <section class="colonne-liste" aria-labelledby="titre-derniers">
+    <h2 id="titre-derniers">Derniers documents</h2>
+    {% for d in documents %}
+    <a class="carte-etab" href="/generateur/documents/{{ d.id }}">
+      <span class="carte-etab-haut"><b>{{ d.titre }}</b><span class="texte-2 petit">{{ date_courte(d) }}</span></span>
+      <span class="texte-2 petit">{{ resume(d) }}</span>
+    </a>
+    {% else %}
+    <p class="texte-2 petit">Tes documents générés s'afficheront ici, et aussi dans la <a href="/bibliotheque/documents">bibliothèque</a>.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

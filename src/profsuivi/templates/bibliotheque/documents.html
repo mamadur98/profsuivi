@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Documents générés{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Exercices, fiches, contrôles et sujets produits avec le générateur</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <a class="bouton bouton--principal" href="/generateur">Générer un document</a>
+</header>
+
+{% include "bibliotheque/_onglets.html" %}
+
+{% for activite, liste in groupes %}
+<section class="carte" aria-label="{{ ('Activité ' ~ activite.code) if activite else 'Sans activité' }}">
+  <h2>{% if activite %}Activité {{ activite.code }} · {{ activite.intitule }}{% else %}Sans activité précise{% endif %}</h2>
+  <div class="lignes">
+    {% for d in liste %}
+    <a class="ligne ligne--lien" href="/generateur/documents/{{ d.id }}"><span><b>{{ d.titre }}</b><span class="texte-2 petit bloc">{{ resume(d) }}</span></span><span class="texte-2 petit">{{ date_courte(d) }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="carte">
+  <p class="texte-2">Aucun document généré pour l'instant. Le <a href="/generateur">générateur</a> range ici tout ce qu'il produit, par activité.</p>
+</section>
+{% endfor %}
+{% endblock %}

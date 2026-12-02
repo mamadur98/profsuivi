@@ -53,6 +53,19 @@ document.addEventListener("change", function (evenement) {
   if (caseACocher) caseACocher.checked = liste.selectedOptions[0].getAttribute("data-coche") === "1";
 });
 
+// Un formulaire marqué data-attente="…" affiche ce message sur son bouton pendant l'envoi
+// (génération par l'IA : cela peut prendre une minute ou deux).
+document.addEventListener("submit", function (evenement) {
+  const formulaire = evenement.target;
+  const message = formulaire.getAttribute && formulaire.getAttribute("data-attente");
+  if (!message || evenement.defaultPrevented) return;
+  const bouton = evenement.submitter || formulaire.querySelector('button[type="submit"]');
+  if (!bouton) return;
+  bouton.textContent = message;
+  formulaire.setAttribute("aria-busy", "true");
+  setTimeout(function () { formulaire.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; }); }, 0);
+});
+
 // Sur petit écran, le bouton « Menu » ouvre et ferme le menu latéral.
 (function () {
   "use strict";

@@ -28,9 +28,12 @@ def test_menu_dans_l_ordre_du_cahier_des_charges(client):
     assert positions == sorted(positions)
 
 
-def test_ecran_a_venir_annonce_son_lot(client):
-    texte = client.get("/generateur").text
-    assert "Cet écran sera construit au lot 8" in texte
+def test_tous_les_ecrans_du_menu_sont_construits(client):
+    from profsuivi.navigation import ECRANS
+
+    for ecran in ECRANS:
+        reponse = client.get(ecran.chemin)
+        assert reponse.status_code == 200 and "Cet écran sera construit" not in reponse.text, ecran.chemin
 
 
 def test_tableau_de_bord_salue_et_liste_les_etablissements(client):

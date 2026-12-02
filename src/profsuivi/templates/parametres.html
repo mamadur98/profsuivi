@@ -34,6 +34,35 @@
   </div>
 </form>
 
+<section id="cle-api" class="carte" aria-labelledby="titre-cle">
+  <h2 id="titre-cle">Clé API Claude (fonctions IA)</h2>
+  <p class="texte-2">Le générateur, l'analyse du texte du titulaire, l'import d'une photo d'emploi du temps et les séances « dans ton style » utilisent l'IA Claude d'Anthropic, avec <b>ta propre clé</b>. Sans clé, ProfSuivi marche quand même : ces fonctions sont simplement grisées.</p>
+  {% if erreur_cle %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Clé non enregistrée</span><span>{{ erreur_cle }}</span></div>{% endif %}
+  {% if test_cle %}<div class="alerte {{ 'alerte--succes' if test_cle[0] else 'alerte--erreur' }}" role="status"><span class="alerte-titre">{{ "La clé fonctionne" if test_cle[0] else "La clé ne fonctionne pas" }}</span><span>{{ test_cle[1] }}</span></div>{% endif %}
+  {% if cle_enregistree %}
+  <div class="ligne-valeur"><span>Clé enregistrée</span><code>{{ cle_enregistree }}</code></div>
+  <div class="actions">
+    <form method="post" action="/parametres/cle/tester"><button type="submit" class="bouton bouton--secondaire">Tester la clé</button></form>
+    <form method="post" action="/parametres/cle/supprimer" data-confirmer="Supprimer la clé ? Les fonctions IA seront grisées."><button type="submit" class="bouton--lien-danger">Supprimer la clé</button></form>
+  </div>
+  {% endif %}
+  <form method="post" action="/parametres/cle" class="formulaire-ajout" novalidate>
+    <label class="champ">{{ "Remplacer par une autre clé" if cle_enregistree else "Ta clé API" }}
+      <input type="password" name="cle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    </label>
+    <button type="submit" class="bouton bouton--principal">Enregistrer la clé</button>
+  </form>
+  <details>
+    <summary>Comment obtenir une clé, et combien ça coûte ?</summary>
+    <ol class="liste-puces petit">
+      <li>Crée un compte sur la console d'Anthropic : <code>console.anthropic.com</code>.</li>
+      <li>Ajoute un peu de crédit (paiement à l'usage, quelques euros suffisent pour commencer).</li>
+      <li>Dans « API Keys », crée une clé, copie-la et colle-la ici.</li>
+    </ol>
+    <p class="aide">ProfSuivi utilise le modèle Claude Opus 5.5. Un document généré coûte en général quelques centimes à quelques dizaines de centimes, selon la longueur de tes cours et du document. La clé reste sur ton ordinateur, dans le fichier <code>.env</code> de ton dossier de données ; elle n'est jamais incluse dans les sauvegardes.</p>
+  </details>
+</section>
+
 <div class="grille">
   <section class="carte" aria-labelledby="titre-export">
     <h2 id="titre-export">Exporter une sauvegarde</h2>
@@ -94,7 +123,7 @@
   <section class="carte" aria-labelledby="titre-apropos">
     <h2 id="titre-apropos">À propos</h2>
     <div class="ligne-valeur"><span>Version installée</span><b>{{ version }}</b></div>
-    <p class="texte-2">Les autres réglages (clé API Claude, vocabulaire, zone de vacances, mises à jour) arriveront avec les prochains lots.</p>
+    <p class="texte-2">Les autres réglages (vocabulaire, mises à jour) arriveront avec les prochains lots.</p>
     <a href="/charte">Voir la charte visuelle</a>
   </section>
 </div>

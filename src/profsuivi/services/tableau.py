@@ -243,8 +243,10 @@ class Tableau:
 
 
 def compter_controles(session: Session, classe: Classe) -> int:
-    """Contrôles et sujets type examen générés (lot 8). Sans générateur : 0."""
-    return 0
+    """Contrôles et sujets type examen générés avec le générateur."""
+    from .generateur import compter_controles as compter
+
+    return compter(session)
 
 
 def construire(session: Session, annee: AnneeScolaire, vue: Vue, aujourd_hui: date | None = None) -> Tableau:

@@ -12,6 +12,7 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from datetime import date
+from functools import cache
 from pathlib import Path
 
 from fpdf import FPDF
@@ -38,12 +39,37 @@ GRIS_PISTE = (230, 232, 238)
 GRIS_LIGNE = (238, 240, 243)
 FOND = (245, 246, 248)
 
-# Caractères absents des polices embarquées, remplacés par un équivalent.
-_REMPLACEMENTS = str.maketrans({" ": " ", " ": " ", "​": ""})
+# Caractères absents des polices embarquées (jeu latin), remplacés par un équivalent.
+_EQUIVALENTS = {
+    "\u202f": "\u00a0", "\u2009": " ", "\u200b": "", "\u2192": "->", "\u2190": "<-", "\u21d2": "=>",
+    "\u2610": "[ ]", "\u2611": "[x]", "\u2612": "[x]", "\u25a1": "[ ]", "\u2713": "v", "\u2714": "v", "\u2717": "x",
+    "\u2264": "<=", "\u2265": ">=", "\u2260": "!=", "\u00d7": "x", "\u2248": "~", "\u25cf": "\u2022", "\u25aa": "\u2022",
+}
+
+
+@cache
+def _caracteres_disponibles() -> frozenset[int]:
+    from fontTools.ttLib import TTFont
+
+    return frozenset(TTFont(DOSSIER_POLICES / "Inter-Regular.ttf").getBestCmap())
+
+
+def _caractere(c: str) -> str:
+    if c in "\n\t" or ord(c) in _caracteres_disponibles():
+        return c
+    if c in _EQUIVALENTS:
+        return _EQUIVALENTS[c]
+    base = "".join(x for x in unicodedata.normalize("NFKD", c) if not unicodedata.combining(x))
+    return base if base and all(ord(x) in _caracteres_disponibles() for x in base) else "?"
 
 
 def propre(texte: object) -> str:
-    return str(texte if texte is not None else "").translate(_REMPLACEMENTS)
+    """Le texte, avec un équivalent pour chaque caractère que les polices du PDF n'ont pas."""
+    texte = str(texte if texte is not None else "")
+    disponibles = _caracteres_disponibles()
+    if all(ord(c) in disponibles or c in "\n\t" for c in texte):
+        return texte
+    return "".join(_caractere(c) for c in texte)
 
 
 def nom_de_fichier(*morceaux: str, extension: str = "pdf") -> str:

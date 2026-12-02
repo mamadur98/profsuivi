@@ -404,3 +404,51 @@ class EvenementHorsEDT(SQLModel, table=True):
     compte_dans_heures: bool = False
     note: str = ""
     cree_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+# --- Entreprises et documents générés (globaux : ils survivent à une nouvelle année) ---
+
+
+class Entreprise(SQLModel, table=True):
+    """Une entreprise réelle ou fictive, contexte des documents générés.
+
+    Réelle : seules des informations publiques générales (secteur, activité, organisation) ;
+    les chiffres des exercices sont toujours fictifs. Fictive : ses chiffres (donnees_fictives)
+    restent les mêmes d'un document à l'autre.
+    """
+
+    __tablename__ = "entreprise"
+
+    id: int | None = Field(default=None, primary_key=True)
+    nom: str
+    reelle: bool = True
+    secteur: str = ""
+    activite: str = ""
+    themes: str = ""  # séparés par des virgules : relation client, stocks, paie…
+    regles_chiffres: str = ""
+    donnees_fictives: str = ""  # chiffres inventés (texte libre), réutilisés d'un document à l'autre
+    fil_rouge: bool = False
+    cree_le: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class DocumentGenere(SQLModel, table=True):
+    """Un document produit par le générateur : sujet (Markdown), sujet B, version adaptée, corrigé.
+
+    type : exercice | fiche | controle | examen
+    """
+
+    __tablename__ = "document_genere"
+
+    id: int | None = Field(default=None, primary_key=True)
+    type: str = "exercice"
+    titre: str = ""
+    demande: str = ""
+    activite_id: int | None = Field(default=None, foreign_key="activite.id", ondelete="SET NULL", index=True)
+    seance_id: int | None = Field(default=None, foreign_key="seance.id", ondelete="SET NULL", index=True)
+    entreprise_id: int | None = Field(default=None, foreign_key="entreprise.id", ondelete="SET NULL", index=True)
+    parametres_json: str = "{}"
+    contenu: str = ""
+    contenu_b: str = ""
+    adapte: str = ""
+    corrige: str = ""
+    cree_le: datetime = Field(default_factory=lambda: datetime.now(UTC))

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Les entreprises qui servent de contexte à tes exercices, fiches et contrôles</div>
+    <h1>{{ ecran.titre }}</h1>
+  </div>
+  <nav class="pastilles" aria-label="Filtre">
+    {% for code, libelle in filtres.items() %}
+    <a class="pastille-filtre{% if code == filtre %} actif" aria-current="true{% endif %}" href="/entreprises?filtre={{ code }}">{{ libelle }}</a>
+    {% endfor %}
+  </nav>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Opération impossible</span><span>{{ erreur }}</span></div>{% endif %}
+
+<div class="deux-colonnes">
+  <section class="colonne-liste" aria-label="Liste des entreprises">
+    {% for e in liste %}
+    <a class="carte-etab{% if choisie and e.id == choisie.id %} choisi" aria-current="true{% endif %}" href="/entreprises?filtre={{ filtre }}&id={{ e.id }}">
+      <span class="carte-etab-haut"><b>{{ e.nom }}</b><span class="badge {{ 'badge--reelle' if e.reelle else 'badge--fictive' }}">{{ "Réelle" if e.reelle else "Fictive" }}</span></span>
+      {% if e.secteur %}<span class="texte-2 petit">{{ e.secteur }}</span>{% endif %}
+      <span class="texte-2 petit">Utilisée dans {{ usages.get(e.id, 0) }} document{{ "s" if usages.get(e.id, 0) > 1 }}{% if e.fil_rouge %} · fil rouge{% endif %}</span>
+    </a>
+    {% else %}
+    <p class="texte-2">Aucune entreprise{% if filtre != "toutes" %} dans ce filtre{% endif %} pour l'instant.</p>
+    {% endfor %}
+
+    <form method="post" action="/entreprises" class="carte carte--compacte" data-attente="Recherche en cours…" novalidate>
+      <label class="champ">Ajouter une entreprise
+        <input name="nom" value="{{ valeurs.nom or '' }}" placeholder="Nom d'une entreprise réelle, ou un thème pour une fictive">
+      </label>
+      <div class="actions">
+        <button type="submit" name="action" value="reelle" class="bouton bouton--principal bouton--petit"{% if not ia_active %} disabled{% endif %}>Ajouter (infos publiques)</button>
+        <button type="submit" name="action" value="fictive" class="bouton bouton--contour bouton--petit"{% if not ia_active %} disabled{% endif %}>Inventer une entreprise</button>
+      </div>
+      {% if not ia_active %}<p class="aide">Ces deux boutons utilisent l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>.</p>{% endif %}
+      <details>
+        <summary>Ajouter sans l'IA</summary>
+        <div class="pile pile--serree">
+          <label class="case"><input type="radio" name="reelle" value="1" checked> Entreprise réelle</label>
+          <label class="case"><input type="radio" name="reelle" value="0"> Entreprise fictive</label>
+          <button type="submit" name="action" value="manuelle" class="bouton bouton--secondaire bouton--petit">Ajouter et remplir sa fiche</button>
+        </div>
+      </details>
+    </form>
+  </section>
+
+  {% if choisie %}
+  <section class="colonne-fiche carte" aria-labelledby="titre-fiche">
+    <div class="entete-fiche">
+      <div>
+        <h2 id="titre-fiche" class="titre-fiche">{{ choisie.nom }}</h2>
+        {% if choisie.secteur %}<div class="texte-2">{{ choisie.secteur }}</div>{% endif %}
+      </div>
+      <span class="badge {{ 'badge--reelle' if choisie.reelle else 'badge--fictive' }}">{{ "Réelle" if choisie.reelle else "Fictive" }}</span>
+    </div>
+
+    <form method="post" action="/entreprises/{{ choisie.id }}" class="pile" novalidate>
+      <div class="grille-2">
+        <label class="champ">Nom<input name="nom" value="{{ choisie.nom }}"></label>
+        <label class="champ">Secteur<input name="secteur" value="{{ choisie.secteur }}"></label>
+      </div>
+      <label class="champ">Activité<textarea name="activite" rows="2">{{ choisie.activite }}</textarea></label>
+      <label class="champ">Thèmes possibles<input name="themes" value="{{ choisie.themes }}" placeholder="Relation client, stocks, paie…"></label>
+      <label class="champ">Règles sur les chiffres<textarea name="regles_chiffres" rows="2">{{ choisie.regles_chiffres }}</textarea></label>
+      {% if not choisie.reelle %}
+      <label class="champ">Chiffres de l'entreprise (réutilisés d'un document à l'autre)<textarea name="donnees_fictives" rows="4">{{ choisie.donnees_fictives }}</textarea></label>
+      {% else %}<input type="hidden" name="donnees_fictives" value="">{% endif %}
+      <label class="case"><input type="checkbox" name="fil_rouge" value="1"{% if choisie.fil_rouge %} checked{% endif %}> Entreprise fil rouge : la réutiliser sur plusieurs séances</label>
+      <div class="actions">
+        <button type="submit" class="bouton bouton--secondaire">Enregistrer</button>
+        <a class="bouton bouton--principal" href="/generateur?entreprise={{ choisie.id }}">Générer un document avec cette entreprise</a>
+      </div>
+    </form>
+
+    <div class="pile pile--serree">
+      <h3 class="petit texte-2">Documents générés avec cette entreprise</h3>
+      {% for d in documents %}
+      <a class="ligne ligne--lien" href="/generateur/documents/{{ d.id }}"><span>{{ d.titre }}</span><span class="texte-2 petit">{{ resume(d) }} · {{ date_courte(d) }}</span></a>
+      {% else %}<p class="texte-2 petit">Aucun pour l'instant.</p>{% endfor %}
+    </div>
+
+    <form method="post" action="/entreprises/{{ choisie.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer cette entreprise de ta banque ? Les documents générés avec elle sont gardés.">
+      <button type="submit" class="bouton--lien-danger">Supprimer cette entreprise</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

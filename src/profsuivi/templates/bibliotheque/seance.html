@@ -93,8 +93,8 @@
     </section>
     <section class="carte" aria-labelledby="titre-generer">
       <h2 id="titre-generer">Générer</h2>
-      <button type="button" class="bouton bouton--secondaire" disabled>Générer une variante</button>
-      <p class="aide">Arrive avec le générateur (lot 8).</p>
+      <a class="bouton bouton--secondaire" href="/generateur?source=s:{{ seance.id }}&type=exercice&demande={{ ('Une variante de la séance « ' ~ seance.titre ~ ' », avec d\'autres données.') | urlencode }}">Générer une variante</a>
+      <p class="aide">Ouvre le générateur avec cette séance comme source.</p>
     </section>
     <form method="post" action="/bibliotheque/seances/{{ seance.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer cette séance et ses fichiers ? C'est définitif.">
       <button type="submit" class="bouton bouton--danger">Supprimer la séance</button>

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from ..db import obtenir_session
 from ..dependances import exiger_demarrage
@@ -397,3 +397,24 @@ async def enregistrer_methodologie(request: Request, session: Session = Depends(
         return _afficher_methodologie(request, session, brouillon, str(erreur), 400)
     methodo.enregistrer(session, donnees)
     return _aller("/bibliotheque/methodologie?ok=methodologie_enregistree")
+
+
+# --- Documents générés --------------------------------------------------------------
+
+
+@router.get("/documents", response_class=HTMLResponse)
+def documents_generes(request: Request, session: Session = Depends(obtenir_session)):
+    from ..services import generateur as gen
+
+    documents = gen.lister(session)
+    activites = {a.id: a for a in session.exec(select(Activite))}
+    groupes: dict = {}
+    for document in documents:
+        groupes.setdefault(document.activite_id, []).append(document)
+    ordre = sorted(groupes, key=lambda i: (i is None, activites[i].bloc_id if i in activites else 0, activites[i].ordre if i in activites else 0))
+    return page(
+        request,
+        "bibliotheque/documents.html",
+        {**_commun(session), "onglet": "documents", "groupes": [(activites.get(i), groupes[i]) for i in ordre],
+         "resume": gen.resume, "date_courte": gen.date_courte},  # fmt: skip
+    )

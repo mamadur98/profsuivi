@@ -83,7 +83,7 @@
         {% endif %}
         <div class="actions">
           {% for cible in cibles[s.id] %}{% set statut = statuts[s.id].get(cible.cle, "a_faire") %}{% include "bibliotheque/_statut.html" %}{% endfor %}
-          <button type="button" class="bouton bouton--secondaire bouton--petit" disabled title="Arrive avec le générateur (lot 8)">Générer une variante</button>
+          <a class="bouton bouton--secondaire bouton--petit" href="/generateur?source=s:{{ s.id }}&type=exercice&demande={{ ('Une variante de la séance « ' ~ s.titre ~ ' », avec d\'autres données.') | urlencode }}">Générer une variante</a>
         </div>
       </li>
       {% endfor %}

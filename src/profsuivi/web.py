@@ -9,6 +9,7 @@ from sqlmodel import Session
 
 from . import __version__, format_fr
 from .navigation import ECRANS, LOT_NOUVELLE_ANNEE, PARAMETRES, est_actif
+from .services import ia
 
 DOSSIER_GABARITS = Path(__file__).resolve().parent / "templates"
 
@@ -48,6 +49,12 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "seance_a_valider": ("Séance remise à valider", ""),
     "evenement_ajoute": ("Événement ajouté", ""),
     "evenement_supprime": ("Événement supprimé", ""),
+    "document_genere": ("Document généré", "Relis-le : tu peux l'exporter en Word pour le modifier."),
+    "document_supprime": ("Document supprimé", ""),
+    "entreprise_ajoutee": ("Entreprise ajoutée", "Vérifie sa fiche et complète-la si besoin."),
+    "entreprise_supprimee": ("Entreprise supprimée", ""),
+    "cle_enregistree": ("Clé API enregistrée", "Les fonctions IA sont activées. Tu peux tester la clé."),
+    "cle_supprimee": ("Clé API supprimée", "Les fonctions IA sont grisées."),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
@@ -90,6 +97,7 @@ def page(request: Request, gabarit: str, contexte: dict[str, Any] | None = None,
     complet = {
         "chemin": request.url.path,
         "badges": badges(request),
+        "ia_active": hasattr(request.app.state, "emplacements") and ia.disponible(request.app.state.emplacements),
         "flash": MESSAGES.get(request.query_params.get("ok", "")),
         "erreurs": {},
         "valeurs": {},
