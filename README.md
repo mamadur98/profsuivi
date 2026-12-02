@@ -14,6 +14,8 @@ Elle t'aide à :
 
 ProfSuivi ne stocke **aucune donnée personnelle d'élève** (pas de noms, pas de notes, pas d'absences).
 
+> 📄 **Mode d'emploi en PDF** (4 pages, à imprimer ou à envoyer) : [ProfSuivi_mode_emploi.pdf](https://github.com/mamadur98/profsuivi/raw/main/docs/ProfSuivi_mode_emploi.pdf)
+
 ---
 
 ## Installer ProfSuivi
