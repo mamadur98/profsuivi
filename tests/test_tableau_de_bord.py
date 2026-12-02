@@ -112,7 +112,7 @@ def test_ecran_tableau_de_bord(client, app):
     assert "Bonjour Camille Exemple" in page
     assert "0 %" in page and "du référentiel" in page
     assert "sur 8 h prévues" in page  # G1 les lundis 2 et 9, G2 les mardis 3 et 10
-    assert "BC1" in page and "Par bloc de compétences" in page
+    assert "BC1" in page and "Par bloc</h2>" in page
     assert re.search(r"4 séances à pointer dans le cahier de textes", page)
     assert f'<option value="g:{ids[1]}"' in page
     page_g1 = client.get(f"/?vue=g:{ids[1]}").text

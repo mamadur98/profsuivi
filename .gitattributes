@@ -3,3 +3,5 @@
 *.command text eol=lf
 *.sh text eol=lf
 *.woff2 binary
+*.ps1 text eol=crlf
+*.ttf binary

@@ -324,6 +324,50 @@ def importer(
     return _aller("/referentiel/gestion?ok=referentiel_installe")
 
 
+@router.post("/gestion/importer-pdf", response_class=HTMLResponse)
+def importer_pdf(request: Request, fichier: UploadFile | None = File(None), session: Session = Depends(obtenir_session)):
+    try:
+        if fichier is None or not fichier.filename:
+            raise ErreurSaisie("Choisis le PDF du référentiel officiel.")
+        donnees, raccourci = assistants.decouper_referentiel(request.app.state.emplacements, fichier.filename, fichier.file.read())
+    except (ErreurSaisie, ia.ErreurIA) as erreur:
+        return gestion(request, session, erreur=str(erreur))
+    return _relecture(request, json.dumps(donnees, ensure_ascii=False, indent=2), raccourci=raccourci)
+
+
+def _relecture(request: Request, texte: str, erreur: str | None = None, raccourci: bool = False, status_code: int = 200):
+    resume = None
+    if not erreur:
+        try:
+            donnees = refs.valider(json.loads(texte))
+            activites = [a for b in donnees["blocs"] for a in b["activites"]]
+            resume = {"blocs": len(donnees["blocs"]), "activites": len(activites), "competences": sum(len(a["competences"]) for a in activites)}
+        except (ValueError, KeyError, TypeError):
+            resume = None
+    return page(
+        request,
+        "referentiel/relecture.html",
+        {"ecran": ECRAN, "texte": texte, "erreur": erreur, "raccourci": raccourci, "resume": resume},
+        status_code=status_code,
+    )
+
+
+@router.post("/gestion/importer-texte", response_class=HTMLResponse)
+def importer_texte(
+    request: Request,
+    texte: str = Form(""),
+    session: Session = Depends(obtenir_session),
+    annee: AnneeScolaire = Depends(annee_courante),
+):
+    try:
+        referentiel = refs.installer(session, refs.lire(texte.encode("utf-8")))
+    except ErreurSaisie as erreur:
+        session.rollback()
+        return _relecture(request, texte, str(erreur), status_code=400)
+    refs.associer_aux_classes_sans_referentiel(session, etabs.classes_de_l_annee(session, annee), referentiel)
+    return _aller("/referentiel/gestion?ok=referentiel_installe")
+
+
 def _referentiel(session: Session, identifiant: int) -> Referentiel:
     referentiel = session.get(Referentiel, identifiant)
     if referentiel is None:

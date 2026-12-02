@@ -53,8 +53,36 @@ def _ouvrir_navigateur_quand_pret(url: str, port: int, delai: float = 30.0) -> N
         time.sleep(0.3)
 
 
+def mettre_a_jour(argv: list[str]) -> int:
+    """`profsuivi update` : installe la dernière version publiée (après une sauvegarde des données)."""
+    from .config import preparer
+    from .services import mise_a_jour
+
+    parser = argparse.ArgumentParser(prog="profsuivi update", description="Met ProfSuivi à jour.")
+    parser.add_argument("--donnees", type=Path, default=None, help="dossier de données (pour la sauvegarde automatique)")
+    args = parser.parse_args(argv)
+    try:
+        version = mise_a_jour.derniere_version()
+        if not mise_a_jour.plus_recente(version.numero):
+            print(f"Tu as déjà la dernière version de {NOM_APPLICATION} ({__version__}).")
+            return 0
+        print(f"Mise à jour de {NOM_APPLICATION} {__version__} vers {version.numero}…")
+        numero = mise_a_jour.installer(preparer(args.donnees), version)
+    except (mise_a_jour.ErreurMiseAJour, DossierDonneesInvalide) as erreur:
+        print(f"Mise à jour impossible : {erreur}", file=sys.stderr)
+        return 1
+    print(f"{NOM_APPLICATION} {numero} est installé. Relance ProfSuivi pour l'utiliser.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="profsuivi", description="Lance ProfSuivi sur cet ordinateur.")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["version"]:
+        print(f"{NOM_APPLICATION} {__version__}")
+        return 0
+    if argv[:1] in (["update"], ["mise-a-jour"]):
+        return mettre_a_jour(argv[1:])
+    parser = argparse.ArgumentParser(prog="profsuivi", description="Lance ProfSuivi sur cet ordinateur (ou : profsuivi update, profsuivi version).")
     parser.add_argument("--port", type=int, default=PORT_PAR_DEFAUT, help=f"port local (par défaut {PORT_PAR_DEFAUT})")
     parser.add_argument(
         "--donnees",

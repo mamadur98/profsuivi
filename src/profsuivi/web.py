@@ -9,7 +9,7 @@ from sqlmodel import Session
 
 from . import __version__, format_fr
 from .navigation import ECRANS, PARAMETRES, est_actif
-from .services import ia
+from .services import ia, vocabulaire
 
 DOSSIER_GABARITS = Path(__file__).resolve().parent / "templates"
 
@@ -67,6 +67,7 @@ gabarits.env.globals.update(
     version=__version__,
     est_actif=est_actif,
 )
+gabarits.env.filters["pluriel"] = vocabulaire.pluriel
 gabarits.env.filters.update(
     date_fr=format_fr.date_heure,
     jour=format_fr.jour,
@@ -95,6 +96,13 @@ def badges(request: Request) -> dict[str, int]:
         return {"/cahier-de-textes": cahier.nombre_a_valider(session, annee)}
 
 
+def vocabulaire_de(request: Request) -> dict[str, str]:
+    if not hasattr(request.app.state, "moteur"):
+        return dict(vocabulaire.DEFAUT)
+    with Session(request.app.state.moteur) as session:
+        return vocabulaire.lire(session)
+
+
 def annee_consultee(request: Request):
     """L'année archivée consultée en lecture seule (cookie), pour le bandeau en haut des pages."""
     from .services import nouvelle_annee
@@ -110,6 +118,7 @@ def page(request: Request, gabarit: str, contexte: dict[str, Any] | None = None,
         "chemin": request.url.path,
         "badges": badges(request),
         "consultation": annee_consultee(request),
+        "voc": vocabulaire_de(request),
         "ia_active": hasattr(request.app.state, "emplacements") and ia.disponible(request.app.state.emplacements),
         "flash": MESSAGES.get(request.query_params.get("ok", "")),
         "erreurs": {},

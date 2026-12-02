@@ -335,3 +335,38 @@ def seance_dans_mon_style(
     session.commit()
     session.refresh(seance)
     return seance
+
+
+# --- Référentiel depuis son PDF officiel --------------------------------------------
+
+_COMPETENCE = {"type": "object", "properties": {k: {"type": "string"} for k in ("code", "intitule", "indicateurs")},
+               "required": ["code", "intitule", "indicateurs"], "additionalProperties": False}  # fmt: skip
+_ACTIVITE = {"type": "object", "properties": {"code": {"type": "string"}, "intitule": {"type": "string"}, "competences": {"type": "array", "items": _COMPETENCE}},
+             "required": ["code", "intitule", "competences"], "additionalProperties": False}  # fmt: skip
+_BLOC = {"type": "object", "properties": {"code": {"type": "string"}, "intitule": {"type": "string"}, "activites": {"type": "array", "items": _ACTIVITE}},
+         "required": ["code", "intitule", "activites"], "additionalProperties": False}  # fmt: skip
+SCHEMA_REFERENTIEL = {
+    "type": "object",
+    "properties": {**{k: {"type": "string"} for k in ("identifiant", "nom", "intitule", "niveau")}, "blocs": {"type": "array", "items": _BLOC}},
+    "required": ["identifiant", "nom", "intitule", "niveau", "blocs"],
+    "additionalProperties": False,
+}
+TEXTE_REFERENTIEL_MAX = 400_000
+
+
+def decouper_referentiel(emplacements: Emplacements, nom: str, contenu: bytes) -> tuple[dict, bool]:
+    """Le référentiel proposé par l'IA (au format de referentiels/FORMAT.md), à relire avant de l'installer.
+
+    Renvoie aussi vrai si le texte du PDF a dû être raccourci.
+    """
+    if Path(nom or "").suffix.lower() != ".pdf":
+        raise ErreurSaisie("Choisis le PDF du référentiel officiel.")
+    texte = texte_du_fichier(emplacements, nom, contenu)
+    raccourci = len(texte) > TEXTE_REFERENTIEL_MAX
+    donnees = ia.appeler(emplacements, "decouper_referentiel", texte[:TEXTE_REFERENTIEL_MAX], SCHEMA_REFERENTIEL, effort="medium").donnees
+    for bloc in donnees["blocs"]:
+        for activite in bloc["activites"]:
+            for competence in activite["competences"]:
+                if not competence.get("indicateurs"):
+                    competence.pop("indicateurs", None)
+    return {"format": "profsuivi-referentiel", "version_format": 1, **donnees, "source": f"Découpé par l'IA depuis {nom}, relu par l'enseignant"}, raccourci

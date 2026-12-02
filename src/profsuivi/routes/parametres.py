@@ -40,6 +40,7 @@ def _afficher(
     erreurs: dict | None = None,
     erreur_cle: str | None = None,
     test_cle: tuple[bool, str] | None = None,
+    mise_a_jour_etat: tuple[bool, str, str | None] | None = None,
     status_code: int = 200,
 ):
     emplacements = request.app.state.emplacements
@@ -62,9 +63,22 @@ def _afficher(
             "test_cle": test_cle,
             "cle_enregistree": ia.cle_masquee(cle) if (cle := ia.lire_cle(emplacements)) else "",
             "annees": _annees(request),
+            "mise_a_jour_etat": mise_a_jour_etat,
+            "reglages_annee": _reglages(request),
         },
         status_code=status_code,
     )
+
+
+def _reglages(request: Request) -> dict:
+    from ..services import mise_a_jour, vocabulaire
+    from ..services.annee import annee_active
+    from ..services.calendrier import ZONES
+
+    with Session(request.app.state.moteur) as session:
+        annee = annee_active(session)
+        return {"zone": annee.zone_vacances if annee else "", "zones": ZONES, "vocabulaire": vocabulaire.lire(session),
+                "depot": mise_a_jour.depot(), "installation": mise_a_jour.dossier_installation() is not None}  # fmt: skip
 
 
 def _annees(request: Request) -> list:
@@ -177,3 +191,52 @@ def tester_la_cle(request: Request):
 def supprimer_la_cle(request: Request):
     ia.supprimer_cle(request.app.state.emplacements)
     return RedirectResponse("/parametres?ok=cle_supprimee#cle-api", status_code=303)
+
+
+# --- Zone de vacances, vocabulaire, mises à jour ------------------------------------
+
+
+@router.post("/zone")
+def enregistrer_zone(zone: str = Form(""), session: Session = Depends(obtenir_session)):
+    from ..services.annee import annee_active
+    from ..services.calendrier import ZONES
+
+    annee = annee_active(session)
+    if annee is not None and zone in ZONES:
+        annee.zone_vacances = zone
+        session.add(annee)
+        session.commit()
+    return RedirectResponse("/parametres?ok=enregistre#reglages", status_code=303)
+
+
+@router.post("/vocabulaire")
+def enregistrer_vocabulaire(bloc: str = Form(""), activite: str = Form(""), dossier: str = Form(""), session: Session = Depends(obtenir_session)):
+    from ..services import vocabulaire
+
+    vocabulaire.enregistrer(session, {"bloc": bloc, "activite": activite, "dossier": dossier})
+    return RedirectResponse("/parametres?ok=enregistre#reglages", status_code=303)
+
+
+@router.post("/mise-a-jour/verifier", response_class=HTMLResponse)
+def verifier_mise_a_jour(request: Request):
+    from ..services import mise_a_jour
+
+    try:
+        version = mise_a_jour.derniere_version()
+    except mise_a_jour.ErreurMiseAJour as erreur:
+        return _afficher(request, mise_a_jour_etat=(False, str(erreur), None))
+    if mise_a_jour.plus_recente(version.numero):
+        return _afficher(request, mise_a_jour_etat=(True, f"La version {version.numero} est disponible.", version.numero))
+    return _afficher(request, mise_a_jour_etat=(True, "Tu as déjà la dernière version.", None))
+
+
+@router.post("/mise-a-jour/installer", response_class=HTMLResponse)
+def installer_mise_a_jour(request: Request):
+    from ..services import mise_a_jour
+
+    try:
+        numero = mise_a_jour.installer(request.app.state.emplacements)
+    except mise_a_jour.ErreurMiseAJour as erreur:
+        return _afficher(request, mise_a_jour_etat=(False, str(erreur), None), status_code=400)
+    message = f"La version {numero} est installée. Ferme ProfSuivi (la fenêtre du terminal) et relance-le pour l'utiliser."
+    return _afficher(request, mise_a_jour_etat=(True, message, None))

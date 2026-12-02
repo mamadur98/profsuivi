@@ -112,6 +112,29 @@
 </section>
 {% endif %}
 
+<div id="reglages" class="grille">
+  <form method="post" action="/parametres/zone" class="carte" aria-labelledby="titre-zone">
+    <h2 id="titre-zone">Zone de vacances</h2>
+    <label class="champ champ--court">Zone
+      <select name="zone">{% for z in reglages_annee.zones %}<option value="{{ z }}"{% if reglages_annee.zone == z %} selected{% endif %}>Zone {{ z }}</option>{% endfor %}</select>
+    </label>
+    <p class="aide">Les dates des vacances s'importent ensuite dans <a href="/calendrier#vacances">Calendrier & stages</a>.</p>
+    <div class="actions"><button type="submit" class="bouton bouton--secondaire">Enregistrer</button></div>
+  </form>
+
+  <form method="post" action="/parametres/vocabulaire" class="carte" aria-labelledby="titre-vocabulaire">
+    <h2 id="titre-vocabulaire">Vocabulaire</h2>
+    <p class="aide">Les mots utilisés pour ton référentiel, si ton diplôme parle autrement (ex. « Pôle », « Situation », « Séquence »).</p>
+    <div class="grille-3">
+      <label class="champ">Au lieu de « Bloc »<input name="bloc" value="{{ reglages_annee.vocabulaire.bloc }}"></label>
+      <label class="champ">Au lieu de « Activité »<input name="activite" value="{{ reglages_annee.vocabulaire.activite }}"></label>
+      <label class="champ">Au lieu de « Dossier »<input name="dossier" value="{{ reglages_annee.vocabulaire.dossier }}"></label>
+    </div>
+    <p class="aide">Les groupes (ex. G1, G2) se règlent pour chaque classe dans <a href="/etablissements">Établissements</a>, et l'alternance semaine A / semaine B dans l'<a href="/emploi-du-temps">emploi du temps</a>.</p>
+    <div class="actions"><button type="submit" class="bouton bouton--secondaire">Enregistrer</button></div>
+  </form>
+</div>
+
 <section class="carte" aria-labelledby="titre-automatiques">
   <h2 id="titre-automatiques">Sauvegardes automatiques</h2>
   <p class="texte-2">ProfSuivi en crée une avant chaque restauration et avant chaque mise à jour. Les {{ garder }} plus récentes sont gardées.</p>
@@ -142,10 +165,23 @@
     </form>
   </section>
 
-  <section class="carte" aria-labelledby="titre-apropos">
-    <h2 id="titre-apropos">À propos</h2>
+  <section id="mises-a-jour" class="carte" aria-labelledby="titre-apropos">
+    <h2 id="titre-apropos">Version et mises à jour</h2>
     <div class="ligne-valeur"><span>Version installée</span><b>{{ version }}</b></div>
-    <p class="texte-2">Les autres réglages (vocabulaire, mises à jour) arriveront avec les prochains lots.</p>
+    {% if mise_a_jour_etat %}
+    <div class="alerte {{ 'alerte--succes' if mise_a_jour_etat[0] else 'alerte--erreur' }}" role="status"><span>{{ mise_a_jour_etat[1] }}</span></div>
+    {% endif %}
+    {% if reglages_annee.depot %}
+    <div class="actions">
+      <form method="post" action="/parametres/mise-a-jour/verifier"><button type="submit" class="bouton bouton--secondaire">Vérifier les mises à jour</button></form>
+      {% if mise_a_jour_etat and mise_a_jour_etat[2] %}
+      <form method="post" action="/parametres/mise-a-jour/installer" data-attente="Mise à jour en cours…" data-confirmer="Installer la version {{ mise_a_jour_etat[2] }} ? Une sauvegarde de tes données est faite avant."><button type="submit" class="bouton bouton--principal">Installer la version {{ mise_a_jour_etat[2] }}</button></form>
+      {% endif %}
+    </div>
+    <p class="aide">Avant chaque mise à jour, ProfSuivi sauvegarde tes données ; tes données ne sont jamais effacées.</p>
+    {% else %}
+    <p class="aide">Les mises à jour automatiques seront disponibles quand ProfSuivi aura été installé avec sa commande d'installation.</p>
+    {% endif %}
     <a href="/charte">Voir la charte visuelle</a>
   </section>
 </div>

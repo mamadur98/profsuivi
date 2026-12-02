@@ -56,12 +56,19 @@
 
 <section class="carte" aria-labelledby="titre-importer">
   <h2 id="titre-importer">Importer un référentiel</h2>
-  <p class="texte-2">Un fichier .json partagé par un collègue (bouton « Exporter » de son ProfSuivi). L'import depuis le PDF officiel, avec l'aide de l'IA, arrivera avec les fonctions IA.</p>
+  <p class="texte-2">Un fichier .json partagé par un collègue (bouton « Exporter » de son ProfSuivi), ou le PDF du référentiel officiel, que l'IA découpe en blocs, activités et compétences : tu relis avant d'installer.</p>
   <form method="post" action="/referentiel/gestion/importer" enctype="multipart/form-data" class="formulaire-ajout">
     <label class="champ">Fichier de référentiel (.json)
       <input type="file" name="fichier" accept=".json,application/json" required>
     </label>
     <button type="submit" class="bouton bouton--contour">Importer</button>
   </form>
+  <form method="post" action="/referentiel/gestion/importer-pdf" enctype="multipart/form-data" class="formulaire-ajout" data-attente="Lecture du référentiel… (une à trois minutes)">
+    <label class="champ">PDF du référentiel officiel
+      <input type="file" name="fichier" accept=".pdf,application/pdf" required>
+    </label>
+    <button type="submit" class="bouton bouton--contour"{% if not ia_active %} disabled{% endif %}>Découper avec l'IA</button>
+  </form>
+  {% if not ia_active %}<p class="aide">Le découpage d'un PDF utilise l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>. Sinon, saisis le référentiel au format décrit dans le fichier FORMAT.md fourni avec ProfSuivi.</p>{% endif %}
 </section>
 {% endblock %}

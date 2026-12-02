@@ -101,7 +101,7 @@
 
 {% if tdb.blocs %}
 <section class="carte" aria-labelledby="titre-blocs">
-  <h2 id="titre-blocs">Par bloc de compétences</h2>
+  <h2 id="titre-blocs">Par {{ voc.bloc | lower }}</h2>
   {% for b in tdb.blocs %}
   <div class="bloc-barre">
     <div class="ligne-valeur"><span><b>{{ b.code }}</b> · {{ b.intitule }}</span><b>{{ b.compteurs.pct_fait | round | int }} %</b></div>
@@ -126,9 +126,9 @@
 
 <section class="grille-chiffres" aria-label="Chiffres clés">
   {{ c.chiffre("Séances annulées", tdb.annulees) }}
-  {{ c.chiffre("Activités terminées", (tdb.compteurs.faites ~ " / " ~ tdb.compteurs.total) if tdb.compteurs else "—") }}
+  {{ c.chiffre(voc.activite | pluriel ~ " terminées", (tdb.compteurs.faites ~ " / " ~ tdb.compteurs.total) if tdb.compteurs else "—") }}
   {{ c.chiffre("Contrôles générés", tdb.controles) }}
-  {{ c.chiffre("Activités évaluées", ((100 * tdb.compteurs.evaluees / tdb.compteurs.total) | round | int ~ " %") if tdb.compteurs and tdb.compteurs.total else "—") }}
+  {{ c.chiffre(voc.activite | pluriel ~ " évaluées", ((100 * tdb.compteurs.evaluees / tdb.compteurs.total) | round | int ~ " %") if tdb.compteurs and tdb.compteurs.total else "—") }}
 </section>
 
 <section class="grille" aria-label="Dernières séances et génération rapide">

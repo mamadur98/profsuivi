@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Relire le référentiel{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/referentiel/gestion">Gérer les référentiels</a></div>
+    <h1>Relire le référentiel avant de l'installer</h1>
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Référentiel incorrect</span><span>{{ erreur }}</span></div>{% endif %}
+{% if raccourci %}<div class="alerte alerte--retard"><span class="alerte-titre">PDF très long</span><span>Seul le début du texte a pu être envoyé à l'IA : vérifie qu'il ne manque pas de bloc.</span></div>{% endif %}
+{% if resume %}<p class="texte-2">L'IA propose {{ resume.blocs }} bloc(s), {{ resume.activites }} activité(s) et {{ resume.competences }} compétence(s). Compare avec le PDF et corrige si besoin (codes, intitulés), puis installe.</p>{% endif %}
+
+<form method="post" action="/referentiel/gestion/importer-texte" class="carte" novalidate>
+  <label class="champ">Référentiel (format JSON décrit dans FORMAT.md)
+    <textarea name="texte" rows="24" spellcheck="false" class="texte-code">{{ texte }}</textarea>
+  </label>
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand">Installer ce référentiel</button>
+    <a class="bouton bouton--secondaire" href="/referentiel/gestion">Annuler</a>
+  </div>
+</form>
+{% endblock %}
