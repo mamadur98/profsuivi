@@ -27,6 +27,7 @@ from typing import Any
 import anthropic
 
 from ..config import Emplacements
+from . import reseau
 
 MODELE = "claude-opus-5-5"
 # Si un filtre de sécurité de l'API Claude refuse une demande (cela arrive parfois à tort), l'API
@@ -325,7 +326,7 @@ def _requete(reglages: Reglages, chemin: str, corps: dict | None = None, delai: 
     donnees = json.dumps(corps).encode("utf-8") if corps is not None else None
     requete = urllib.request.Request(f"{reglages.url}{chemin}", data=donnees, headers=en_tetes, method="POST" if corps is not None else "GET")
     try:
-        with urllib.request.urlopen(requete, timeout=delai) as reponse:
+        with reseau.ouvrir(requete, timeout=delai) as reponse:
             return json.load(reponse)
     except urllib.error.HTTPError as erreur:
         try:

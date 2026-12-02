@@ -21,6 +21,7 @@ from sqlmodel import Session, select
 
 from ..modeles import AnneeScolaire, Classe, Creneau, Etablissement, JourSansCours, Periode
 from .erreurs import ErreurSaisie
+from . import reseau
 
 JOURS = ("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi")
 SEMAINES = {"AB": "Toutes les semaines", "A": "Semaine A", "B": "Semaine B"}
@@ -495,7 +496,7 @@ def telecharger_calendrier(libelle_annee: str, zone: str) -> list[dict]:
     url = f"{URL_CALENDRIER}?{urllib.parse.urlencode({'where': filtre, 'limit': 100})}"
     requete = urllib.request.Request(url, headers={"User-Agent": "ProfSuivi"})
     try:
-        with urllib.request.urlopen(requete, timeout=15) as reponse:
+        with reseau.ouvrir(requete, timeout=15) as reponse:
             donnees = json.load(reponse)
     except (OSError, ValueError) as erreur:
         raise ImportImpossible(

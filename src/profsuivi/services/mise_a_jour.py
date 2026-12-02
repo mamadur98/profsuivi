@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..config import Emplacements, racine_du_code
+from . import reseau
 from .sauvegarde import MOTIF_MISE_A_JOUR, creer_sauvegarde_auto
 
 VARIABLE_DEPOT = "PROFSUIVI_DEPOT"
@@ -71,7 +72,7 @@ def depot() -> str:
 def _lire_json(url: str) -> dict:
     requete = urllib.request.Request(url, headers={"User-Agent": "ProfSuivi", "Accept": "application/vnd.github+json"})
     try:
-        with urllib.request.urlopen(requete, timeout=15) as reponse:
+        with reseau.ouvrir(requete, timeout=15) as reponse:
             return json.load(reponse)
     except urllib.error.HTTPError as erreur:
         if erreur.code == 404:
@@ -95,7 +96,7 @@ def derniere_version(nom_depot: str | None = None) -> Version:
 def _telecharger(url: str, destination: Path) -> None:
     requete = urllib.request.Request(url, headers={"User-Agent": "ProfSuivi"})
     try:
-        with urllib.request.urlopen(requete, timeout=120) as reponse, destination.open("wb") as sortie:
+        with reseau.ouvrir(requete, timeout=120) as reponse, destination.open("wb") as sortie:
             shutil.copyfileobj(reponse, sortie)
     except OSError as erreur:
         raise ErreurMiseAJour("Le téléchargement de la nouvelle version a échoué. Réessaie plus tard.") from erreur

@@ -718,6 +718,7 @@ dependencies = [
     { name = "python-multipart" },
     { name = "python-pptx" },
     { name = "sqlmodel" },
+    { name = "truststore" },
     { name = "tzdata" },
     { name = "uvicorn" },
 ]
@@ -740,6 +741,7 @@ requires-dist = [
     { name = "python-multipart", specifier = ">=0.0.18" },
     { name = "python-pptx", specifier = ">=1.0.2" },
     { name = "sqlmodel", specifier = ">=0.0.22" },
+    { name = "truststore", specifier = ">=0.10.5" },
     { name = "tzdata", specifier = ">=2026.6" },
     { name = "uvicorn", specifier = ">=0.32" },
 ]

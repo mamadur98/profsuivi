@@ -171,3 +171,16 @@ def test_import_pdf_refuse_un_autre_fichier(client, app):
     ia.enregistrer_cle(app.state.emplacements, "sk-ant-test-1234567890")
     page = client.post("/referentiel/gestion/importer-pdf", files={"fichier": ("referentiel.docx", b"x")}).text
     assert "Choisis le PDF du référentiel officiel." in page
+
+
+def test_connexions_avec_les_certificats_du_systeme():
+    """Toute connexion HTTPS passe par services/reseau.py (certificats du système, via truststore) :
+    le Python installé chez un collègue n'a pas toujours sa propre liste de certificats."""
+    import ssl
+
+    from profsuivi.services import reseau
+
+    assert reseau.contexte_ssl().verify_mode == ssl.CERT_REQUIRED
+    for fichier in (RACINE / "src" / "profsuivi").rglob("*.py"):
+        if fichier.name != "reseau.py":
+            assert "urlopen(" not in fichier.read_text(encoding="utf-8"), fichier
