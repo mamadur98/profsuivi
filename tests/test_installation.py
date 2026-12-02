@@ -93,8 +93,14 @@ def test_scripts_sans_risque_pour_les_donnees(script):
         assert ".venv" in texte and ".profsuivi-installation" in texte  # mise à jour : l'environnement et le marqueur sont gardés
 
 
+def test_le_depot_publie_est_renseigne():
+    for script in ("install.sh", "install.ps1"):
+        assert "mamadur98/profsuivi" in (RACINE / script).read_text(encoding="utf-8")
+
+
 def test_install_sans_depot_publie_s_arrete():
-    resultat = subprocess.run(["bash", str(RACINE / "install.sh")], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp/inexistant"})
+    env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp/inexistant", "PROFSUIVI_DEPOT": "COMPTE_GITHUB/profsuivi"}
+    resultat = subprocess.run(["bash", str(RACINE / "install.sh")], capture_output=True, text=True, env=env)
     assert resultat.returncode != 0 and "pas encore relié au dépôt" in resultat.stderr
 
 

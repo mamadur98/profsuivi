@@ -20,15 +20,13 @@ ProfSuivi ne stocke **aucune donnée personnelle d'élève** (pas de noms, pas d
 
 Il suffit de **copier une ligne** dans un terminal. Elle installe tout ce qu'il faut, sans droits administrateur.
 
-> Les deux commandes ci-dessous contiennent `COMPTE_GITHUB` : il sera remplacé par le nom du compte qui publie ProfSuivi. Utilise la ligne que ce compte te donne.
-
 ### Sur Mac (ou Linux)
 
 1. Ouvre l'application **Terminal** (Applications › Utilitaires › Terminal).
 2. Copie cette ligne, colle-la, puis appuie sur Entrée :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/COMPTE_GITHUB/profsuivi/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mamadur98/profsuivi/main/install.sh | bash
 ```
 
 ### Sur Windows
@@ -37,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/COMPTE_GITHUB/profsuivi/main/instal
 2. Copie cette ligne, colle-la, puis appuie sur Entrée :
 
 ```powershell
-irm https://raw.githubusercontent.com/COMPTE_GITHUB/profsuivi/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/mamadur98/profsuivi/main/install.ps1 | iex
 ```
 
 ### Ce que fait la commande
@@ -53,7 +51,7 @@ Elle affiche chaque étape en français :
 
 Tu peux relancer la même commande sans risque : elle **met à jour** ProfSuivi, sans toucher à tes données.
 
-> **Sécurité.** Cette commande exécute un script téléchargé sur Internet. Ne l'utilise qu'avec l'adresse du dépôt officiel de ProfSuivi, celle que te donne le collègue qui le publie. Si tu préfères ne pas exécuter de script téléchargé, suis l'installation manuelle plus bas.
+> **Sécurité.** Cette commande exécute un script téléchargé sur Internet. Ne l'utilise qu'avec l'adresse du dépôt officiel de ProfSuivi : <https://github.com/mamadur98/profsuivi>. Si tu préfères ne pas exécuter de script téléchargé, suis l'installation manuelle plus bas.
 
 ## Ouvrir ProfSuivi
 
@@ -126,7 +124,7 @@ Le script supprime l'application et ses raccourcis. Il te **demande** avant de s
 Si tu préfères ne pas exécuter le script d'installation :
 
 1. installe **uv** en suivant <https://docs.astral.sh/uv/getting-started/installation/> ;
-2. télécharge la dernière version de ProfSuivi (page « Releases » du dépôt, fichier « Source code (zip) ») et décompresse-la où tu veux ;
+2. télécharge la dernière version de ProfSuivi sur <https://github.com/mamadur98/profsuivi/releases> (fichier « Source code (zip) ») et décompresse-la où tu veux ;
 3. dans ce dossier, double-clique sur `lancer.command` (Mac) ou `lancer.bat` (Windows). La première ouverture installe les composants.
 
 ## Confidentialité
@@ -149,4 +147,4 @@ uv run profsuivi version              # affiche la version
 
 Le code est dans `src/profsuivi/` (FastAPI, gabarits Jinja2 + HTMX, SQLite avec SQLModel et Alembic). Les règles de développement sont dans `CLAUDE.md`, l'état du projet dans `docs/AVANCEMENT.md`.
 
-Pour publier une version : mettre à jour `__version__` dans `src/profsuivi/__init__.py`, créer une *release* GitHub `vX.Y.Z`, et remplacer `COMPTE_GITHUB` dans `install.sh`, `install.ps1` et ce README par le nom du compte.
+Pour publier une version : mettre à jour `__version__` dans `src/profsuivi/__init__.py`, puis créer une *release* GitHub `vX.Y.Z` (`gh release create vX.Y.Z`). Les copies installées la proposent dans Paramètres › Version et mises à jour.

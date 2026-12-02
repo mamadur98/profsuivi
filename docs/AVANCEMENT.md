@@ -17,9 +17,9 @@ Document de reprise pour une nouvelle session de développement. À lire avec `C
 | 9 | IA 2 : analyse du titulaire, photo d'EDT, séance dans mon style, rattachement auto | fait |
 | 10 | Nouvelle année | fait |
 | 11 | Exports PDF par écran et bilan combiné | fait |
-| 12 | Installation, mises à jour, Paramètres complets, README collègues | fait (publication à décider) |
+| 12 | Installation, mises à jour, Paramètres complets, README collègues | fait, publié |
 
-Tout est sur `main` (un commit par lot). Version 1.0.0. 373 tests `pytest` passent. Migrations : 0001 à 0007. **Tous les lots sont faits** ; seule la publication (lot 12) attend une décision de l'utilisateur.
+Tout est sur `main` (un commit par lot). Version 1.0.0. 373 tests `pytest` passent. Migrations : 0001 à 0007. **Tous les lots sont faits.** Publié le 2 décembre 2026 sur le dépôt public <https://github.com/mamadur98/profsuivi> (release `v1.0.0`), avec l'accord de l'utilisateur.
 
 ## Décisions déjà prises (à respecter)
 
@@ -34,7 +34,7 @@ Tout est sur `main` (un commit par lot). Version 1.0.0. 373 tests `pytest` passe
 - **Cahier de textes** (`services/cahier.py`) : `OccurrenceSeance` (une séance de l'emploi du temps à une date ; horaires, intitulé et groupe recopiés du créneau pour garder un historique juste) et `EvenementHorsEDT` (rattaché à l'établissement, classe ou groupe facultatifs). `cahier.synchroniser` crée les séances passées (créneau terminé, y compris aujourd'hui) avec les mêmes règles que les heures prévues (`calendrier.parcourir`) et retire celles encore « à valider » qui n'ont plus lieu d'être ; il est appelé à chaque affichage de page complète par `web.badges` (pastille du menu). Séance faite : l'activité « à faire » passe « en cours », « activité terminée » la passe « Fait (moi) » (source `cahier_textes`), et le `StatutSeance` de la bibliothèque suit. « Remettre à valider » ne touche pas au suivi. Proposition de la séance prévue : la suivante du dossier après la dernière séance faite par le même groupe sur le même type de créneau (la même si « en partie »).
 - **PDF** (`services/pdf.py`) : `DocumentPDF` (fpdf2) avec en-tête, pied de page numéroté, titres, tuiles de chiffres, tableaux sur plusieurs pages, jauge en anneau et barre (prêtes pour le lot 11). Polices TTF dans `polices/` (converties des woff2, licence OFL). Fichiers dans `fichiers/exports/`, noms ASCII (`pdf.nom_de_fichier`). Récap mensuel : `services/exports.recap_mensuel`.
 - **Tableau de bord** (`services/tableau.py`) : sélecteur « classe entière / groupe » (`?vue=c:<classe>` ou `g:<groupe>` ; un groupe voit aussi les séances de sa classe entière). Retard : heures prévues de demain à la fin du remplacement, réparties sur les activités restantes dans l'ordre du référentiel (durée moyenne = `bibliotheque.duree_par_activite`, 6 h par défaut) ; calculé groupe par groupe en vue classe entière. Équilibre : écart d'heures faites > 2 h ou d'activités « fait (moi) » > 1, cause = dernière annulation du groupe en retard. « Contrôles générés » vaut 0 jusqu'au lot 8 (`tableau.compter_controles` à brancher sur `DocumentGenere`). « Exporter un bilan PDF » est grisé jusqu'au lot 11. « Générer rapidement » envoie `GET /generateur?demande=…` (à pré-remplir au lot 8).
-- **Installation et partage** (lot 12) : `install.sh` (macOS, Linux) et `install.ps1` (Windows) installent uv, téléchargent la dernière *release* GitHub dans `~/ProfSuivi`, gardent `.venv`, écrivent le marqueur `.profsuivi-installation` (`{"depot", "version"}`), font `uv sync --no-dev`, créent `~/ProfSuivi-donnees` s'il n'existe pas, un raccourci, puis lancent l'appli ; relancés, ils mettent à jour. Ils refusent un dossier `~/ProfSuivi` étranger. `uninstall.sh` / `uninstall.ps1` demandent avant de supprimer les données et proposent une copie. Tout le corps des scripts shell est dans une fonction `main` (lue en entier avant de s'exécuter). Les dépôts portent le texte `COMPTE_GITHUB` à remplacer à la publication ; sans dépôt, le script s'arrête avec un message. **Les scripts PowerShell n'ont pas pu être exécutés ici (pas de Windows ni de pwsh) : à essayer sur un PC avant de les donner aux collègues.**
+- **Installation et partage** (lot 12) : `install.sh` (macOS, Linux) et `install.ps1` (Windows) installent uv, téléchargent la dernière *release* GitHub dans `~/ProfSuivi`, gardent `.venv`, écrivent le marqueur `.profsuivi-installation` (`{"depot", "version"}`), font `uv sync --no-dev`, créent `~/ProfSuivi-donnees` s'il n'existe pas, un raccourci, puis lancent l'appli ; relancés, ils mettent à jour. Ils refusent un dossier `~/ProfSuivi` étranger. `uninstall.sh` / `uninstall.ps1` demandent avant de supprimer les données et proposent une copie. Tout le corps des scripts shell est dans une fonction `main` (lue en entier avant de s'exécuter). Dépôt par défaut : `mamadur98/profsuivi` (choix de l'utilisateur : son compte, dépôt public, pour que l'installation en une ligne marche sans compte GitHub). **Les scripts PowerShell n'ont pas pu être exécutés ici (pas de Windows ni de pwsh) : à essayer sur un PC avant de les donner aux collègues.**
 - **Mises à jour** (`services/mise_a_jour.py`) : Paramètres › Version et mises à jour, ou `profsuivi update` ; dernière release lue sur l'API GitHub, sauvegarde automatique, remplacement du code (sauf `.venv` et le marqueur), `uv sync` ; la base migre au démarrage suivant. Une copie de développement (sans marqueur) refuse et renvoie vers git. Dépôt : variable `PROFSUIVI_DEPOT` ou marqueur.
 - **Paramètres complets** : profil, clé API, zone de vacances, vocabulaire (« Bloc », « Activité », « Dossier » remplaçables, `services/vocabulaire.py`, variable `voc` des gabarits ; appliqué pour l'instant au tableau de suivi et au tableau de bord, le reste des écrans garde les mots par défaut), années scolaires, sauvegardes, mises à jour, version.
 - **Référentiel depuis son PDF** : Gérer les référentiels › « Découper avec l'IA » → JSON proposé (format de `FORMAT.md`) dans une zone de texte à relire → « Installer ».
@@ -47,13 +47,13 @@ Tout est sur `main` (un commit par lot). Version 1.0.0. 373 tests `pytest` passe
 
 ## Ce qui reste, lot par lot
 
-### Ce qui reste (décisions de l'utilisateur)
-- **Publication** : compte GitHub, dépôt public ou privé. Ensuite : remplacer `COMPTE_GITHUB` (install.sh, install.ps1, README), pousser, publier la release `v1.0.0`. Ne rien publier sans son accord explicite.
+### Ce qui reste
 - Essayer `install.ps1` et `uninstall.ps1` sur un PC Windows.
 - Étendre le vocabulaire paramétrable aux autres écrans si un collègue en a besoin.
+- Pour une nouvelle version : changer `__version__`, committer, `git push`, puis `gh release create vX.Y.Z` (toujours avec l'accord de l'utilisateur).
 
 ## Questions encore ouvertes avec l'utilisateur (§10)
-Créneaux du jeudi et du vendredi, date de fin du remplacement, première semaine A, zone de vacances, dates des PFMP : l'utilisateur les saisira lui-même dans l'appli. Compte GitHub, dépôt public ou privé, et ordinateurs des collègues (Windows ou Mac) : à demander à l'utilisateur avant la publication.
+Créneaux du jeudi et du vendredi, date de fin du remplacement, première semaine A, zone de vacances, dates des PFMP : l'utilisateur les saisira lui-même dans l'appli. Ordinateurs des collègues (Windows ou Mac) : à demander quand il les installera.
 
 ## Vérifier son travail
 - `uv run pytest` (fixtures : `client`/`app` = assistant fait ; `client_vierge`/`app_vierge` = premier lancement ; fichiers d'exemple dans `tests/fichiers_exemples.py`).

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ProfSuivi : installation ou mise à jour en une commande (macOS et Linux).
 #
-#   curl -fsSL https://raw.githubusercontent.com/COMPTE_GITHUB/profsuivi/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/mamadur98/profsuivi/main/install.sh | bash
 #
 # Relancer cette commande met ProfSuivi à jour : le code est remplacé, tes données
 # (dossier ~/ProfSuivi-donnees) ne sont jamais touchées.
 
 main() {
   set -euo pipefail
-  local depot="${PROFSUIVI_DEPOT:-COMPTE_GITHUB/profsuivi}"
+  local depot="${PROFSUIVI_DEPOT:-mamadur98/profsuivi}"
   local dossier="${PROFSUIVI_DOSSIER:-$HOME/ProfSuivi}"
   local donnees="$HOME/ProfSuivi-donnees"
   local marqueur=".profsuivi-installation"

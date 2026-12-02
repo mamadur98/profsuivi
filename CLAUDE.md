@@ -6,13 +6,13 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
 
 ## Où on en est
 
-**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (tous les lots sont faits ; reste la publication, à décider par l'utilisateur).
+**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (tous les lots sont faits ; publié sur github.com/mamadur98/profsuivi, dépôt public).
 
 ## Méthode
 
 - Construire **un lot à la fois** (section 9 du cahier des charges), dans l'ordre de `docs/AVANCEMENT.md`.
 - Le 30 novembre 2026, l'utilisateur a autorisé à **enchaîner les lots sans lui redemander son avis**. Pour chaque lot : branche `lot-N-…`, tests qui passent, contrôle des données personnelles (`prive/VERIFICATION_DONNEES.md`), un commit, fusion rapide dans `main`, puis mise à jour de `docs/AVANCEMENT.md`.
-- **Ne jamais publier** (push, dépôt GitHub, envoi en ligne) sans l'accord explicite de l'utilisateur.
+- **Ne jamais publier** (push, release, envoi en ligne) sans l'accord explicite de l'utilisateur, à redemander à chaque fois. Le dépôt public est `mamadur98/profsuivi` : son nom de compte y apparaît, c'est voulu ; rien d'autre de personnel.
 - L'utilisateur est enseignant, pas développeur : lui expliquer les choses simplement, en français.
 
 ## Règles fixes

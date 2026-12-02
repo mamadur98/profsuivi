@@ -1,13 +1,13 @@
 # ProfSuivi : installation ou mise à jour en une commande (Windows, PowerShell).
 #
-#   irm https://raw.githubusercontent.com/COMPTE_GITHUB/profsuivi/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/mamadur98/profsuivi/main/install.ps1 | iex
 #
 # Relancer cette commande met ProfSuivi à jour : le code est remplacé, tes données
 # (dossier ProfSuivi-donnees de ton dossier personnel) ne sont jamais touchées.
 
 & {
   $ErrorActionPreference = "Stop"
-  $Depot = if ($env:PROFSUIVI_DEPOT) { $env:PROFSUIVI_DEPOT } else { "COMPTE_GITHUB/profsuivi" }
+  $Depot = if ($env:PROFSUIVI_DEPOT) { $env:PROFSUIVI_DEPOT } else { "mamadur98/profsuivi" }
   $Dossier = if ($env:PROFSUIVI_DOSSIER) { $env:PROFSUIVI_DOSSIER } else { Join-Path $HOME "ProfSuivi" }
   $Donnees = Join-Path $HOME "ProfSuivi-donnees"
   $Marqueur = ".profsuivi-installation"
