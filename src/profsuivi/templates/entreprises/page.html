@@ -34,7 +34,7 @@
         <button type="submit" name="action" value="reelle" class="bouton bouton--principal bouton--petit"{% if not ia_active %} disabled{% endif %}>Ajouter (infos publiques)</button>
         <button type="submit" name="action" value="fictive" class="bouton bouton--contour bouton--petit"{% if not ia_active %} disabled{% endif %}>Inventer une entreprise</button>
       </div>
-      {% if not ia_active %}<p class="aide">Ces deux boutons utilisent l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>.</p>{% endif %}
+      {% if not ia_active %}<p class="aide">Ces deux boutons utilisent l'IA : configure l'IA dans <a href="/parametres#cle-api">Paramètres</a>.</p>{% endif %}
       <details>
         <summary>Ajouter sans l'IA</summary>
         <div class="pile pile--serree">

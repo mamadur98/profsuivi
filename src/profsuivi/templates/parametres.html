@@ -35,32 +35,71 @@
 </form>
 
 <section id="cle-api" class="carte" aria-labelledby="titre-cle">
-  <h2 id="titre-cle">Clé API Claude (fonctions IA)</h2>
-  <p class="texte-2">Le générateur, l'analyse du texte du titulaire, l'import d'une photo d'emploi du temps et les séances « dans ton style » utilisent l'IA Claude d'Anthropic, avec <b>ta propre clé</b>. Sans clé, ProfSuivi marche quand même : ces fonctions sont simplement grisées.</p>
-  {% if erreur_cle %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Clé non enregistrée</span><span>{{ erreur_cle }}</span></div>{% endif %}
-  {% if test_cle %}<div class="alerte {{ 'alerte--succes' if test_cle[0] else 'alerte--erreur' }}" role="status"><span class="alerte-titre">{{ "La clé fonctionne" if test_cle[0] else "La clé ne fonctionne pas" }}</span><span>{{ test_cle[1] }}</span></div>{% endif %}
-  {% if cle_enregistree %}
-  <div class="ligne-valeur"><span>Clé enregistrée</span><code>{{ cle_enregistree }}</code></div>
+  <h2 id="titre-cle">Intelligence artificielle (fonctions IA)</h2>
+  <p class="texte-2">Le générateur, l'analyse du texte du titulaire, l'import d'une photo d'emploi du temps et les séances « dans ton style » utilisent une IA, avec <b>ton propre compte</b>. Sans réglage, ProfSuivi marche quand même : ces fonctions sont simplement grisées.</p>
+  {% if erreur_cle %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Réglage non enregistré</span><span>{{ erreur_cle }}</span></div>{% endif %}
+  {% if test_cle %}<div class="alerte {{ 'alerte--succes' if test_cle[0] else 'alerte--erreur' }}" role="status"><span class="alerte-titre">{{ "L'IA fonctionne" if test_cle[0] else "L'IA ne fonctionne pas" }}</span><span>{{ test_cle[1] }}</span></div>{% endif %}
+
+  {% if reglages_ia.complets %}
+  <div class="recapitulatif">
+    <div class="ligne-valeur"><span>Service utilisé</span><b>{{ "Claude (Anthropic)" if reglages_ia.fournisseur == "anthropic" else reglages_ia.url }}</b></div>
+    <div class="ligne-valeur"><span>Modèle</span><b>{{ reglages_ia.nom_modele }}</b></div>
+    <div class="ligne-valeur"><span>Clé</span><code>{{ cle_enregistree or "aucune" }}</code></div>
+  </div>
   <div class="actions">
-    <form method="post" action="/parametres/cle/tester"><button type="submit" class="bouton bouton--secondaire">Tester la clé</button></form>
-    <form method="post" action="/parametres/cle/supprimer" data-confirmer="Supprimer la clé ? Les fonctions IA seront grisées."><button type="submit" class="bouton--lien-danger">Supprimer la clé</button></form>
+    <form method="post" action="/parametres/cle/tester"><button type="submit" class="bouton bouton--secondaire">Tester</button></form>
+    <form method="post" action="/parametres/cle/supprimer" data-confirmer="Effacer les réglages de l'IA (clés comprises) ? Les fonctions IA seront grisées."><button type="submit" class="bouton--lien-danger">Effacer les réglages</button></form>
   </div>
   {% endif %}
-  <form method="post" action="/parametres/cle" class="formulaire-ajout" novalidate>
-    <label class="champ">{{ "Remplacer par une autre clé" if cle_enregistree else "Ta clé API" }}
-      <input type="password" name="cle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    </label>
-    <button type="submit" class="bouton bouton--principal">Enregistrer la clé</button>
+
+  <div class="choix-segment" role="group" aria-label="Service d'IA">
+    <input type="radio" id="ia-claude" name="choix_service" value="anthropic" data-bascule-service{% if reglages_ia.fournisseur != "compatible" %} checked{% endif %}>
+    <label for="ia-claude">Claude (recommandé)</label>
+    <input type="radio" id="ia-autre" name="choix_service" value="compatible" data-bascule-service{% if reglages_ia.fournisseur == "compatible" %} checked{% endif %}>
+    <label for="ia-autre">Autre service</label>
+  </div>
+
+  <form method="post" action="/parametres/cle" class="pile" data-service="anthropic" novalidate>
+    <div class="formulaire-ajout">
+      <label class="champ">{{ "Remplacer la clé Claude" if reglages_ia.fournisseur == "anthropic" and cle_enregistree else "Ta clé API Claude" }}
+        <input type="password" name="cle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <button type="submit" class="bouton bouton--principal">Utiliser Claude</button>
+    </div>
+    <details>
+      <summary>Comment obtenir une clé Claude, et combien ça coûte ?</summary>
+      <ol class="liste-puces petit">
+        <li>Crée un compte sur la console d'Anthropic : <code>console.anthropic.com</code>.</li>
+        <li>Ajoute un peu de crédit (paiement à l'usage, quelques euros suffisent pour commencer).</li>
+        <li>Dans « API Keys », crée une clé, copie-la et colle-la ici.</li>
+      </ol>
+      <p class="aide">ProfSuivi utilise alors le modèle Claude Opus 5.5, pour lequel ses consignes ont été réglées. Un document généré coûte en général de quelques centimes à quelques dizaines de centimes.</p>
+    </details>
   </form>
-  <details>
-    <summary>Comment obtenir une clé, et combien ça coûte ?</summary>
-    <ol class="liste-puces petit">
-      <li>Crée un compte sur la console d'Anthropic : <code>console.anthropic.com</code>.</li>
-      <li>Ajoute un peu de crédit (paiement à l'usage, quelques euros suffisent pour commencer).</li>
-      <li>Dans « API Keys », crée une clé, copie-la et colle-la ici.</li>
-    </ol>
-    <p class="aide">ProfSuivi utilise le modèle Claude Opus 5.5. Un document généré coûte en général quelques centimes à quelques dizaines de centimes, selon la longueur de tes cours et du document. La clé reste sur ton ordinateur, dans le fichier <code>.env</code> de ton dossier de données ; elle n'est jamais incluse dans les sauvegardes.</p>
-  </details>
+
+  <form method="post" action="/parametres/ia" class="pile" data-service="compatible" novalidate>
+    <p class="aide">Tout service « compatible OpenAI » convient : Mistral, OpenAI (ChatGPT), Google Gemini, OpenRouter, ou une IA installée sur ton ordinateur avec Ollama (gratuite, sans clé). Les consignes ont été réglées pour Claude : avec un autre modèle, les résultats peuvent varier. Pour lire une photo (emploi du temps, cahier du titulaire), le modèle doit accepter les images.</p>
+    <div class="grille-2">
+      <label class="champ">Service
+        <select name="service" data-remplit-adresse>
+          <option value="">Autre (je saisis l'adresse)</option>
+          {% for code, (libelle, adresse) in services_ia.items() %}<option value="{{ code }}" data-adresse="{{ adresse }}"{% if reglages_ia.url == adresse %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="champ">Adresse du service
+        <input name="url" id="adresse-ia" value="{{ reglages_ia.url }}" placeholder="https://api.mistral.ai/v1" spellcheck="false">
+      </label>
+      <label class="champ">Nom du modèle
+        <input name="modele" value="{{ reglages_ia.modele }}" placeholder="Ex. : mistral-large-latest" spellcheck="false">
+      </label>
+      <label class="champ">Clé API{% if reglages_ia.fournisseur == "compatible" and cle_enregistree %} (laisse vide pour garder la clé actuelle){% endif %}
+        <input type="password" name="cle" autocomplete="off" spellcheck="false" placeholder="Facultative pour Ollama">
+      </label>
+    </div>
+    <p class="aide">Le nom exact du modèle se trouve dans la documentation ou la console du service choisi.</p>
+    <div class="actions"><button type="submit" class="bouton bouton--principal">Utiliser ce service</button></div>
+  </form>
+  <p class="aide">Tes réglages et tes clés restent sur ton ordinateur, dans le fichier <code>.env</code> de ton dossier de données ; ils ne sont jamais inclus dans les sauvegardes.</p>
 </section>
 
 <div class="grille">

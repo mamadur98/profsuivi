@@ -61,7 +61,9 @@ def _afficher(
             "erreurs": erreurs or {},
             "erreur_cle": erreur_cle,
             "test_cle": test_cle,
-            "cle_enregistree": ia.cle_masquee(cle) if (cle := ia.lire_cle(emplacements)) else "",
+            "reglages_ia": (reglages_ia := ia.lire_reglages(emplacements)),
+            "cle_enregistree": ia.cle_masquee(reglages_ia.cle),
+            "services_ia": ia.SERVICES,
             "annees": _annees(request),
             "mise_a_jour_etat": mise_a_jour_etat,
             "reglages_annee": _reglages(request),
@@ -178,13 +180,22 @@ def enregistrer_la_cle(request: Request, cle: str = Form("")):
     return RedirectResponse("/parametres?ok=cle_enregistree#cle-api", status_code=303)
 
 
+@router.post("/ia", response_class=HTMLResponse)
+def enregistrer_service_ia(request: Request, url: str = Form(""), modele: str = Form(""), cle: str = Form("")):
+    try:
+        ia.enregistrer_compatible(request.app.state.emplacements, url, modele, cle)
+    except ia.ErreurIA as erreur:
+        return _afficher(request, erreur_cle=str(erreur), status_code=400)
+    return RedirectResponse("/parametres?ok=ia_enregistree#cle-api", status_code=303)
+
+
 @router.post("/cle/tester", response_class=HTMLResponse)
 def tester_la_cle(request: Request):
     try:
-        ia.tester_cle(ia.lire_cle(request.app.state.emplacements))
+        message = ia.tester(request.app.state.emplacements)
     except ia.ErreurIA as erreur:
         return _afficher(request, test_cle=(False, str(erreur)))
-    return _afficher(request, test_cle=(True, f"ProfSuivi peut utiliser le modèle {ia.MODELE}."))
+    return _afficher(request, test_cle=(True, message))
 
 
 @router.post("/cle/supprimer")

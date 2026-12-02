@@ -676,3 +676,4 @@ a.menu-nouvelle-annee.actif { border-color: var(--bleu); }
 }
 .entete form { margin: 0; }
 .texte-code { font-family: var(--police-code); font-size: 13px; line-height: 1.5; }
+form[data-service][hidden] { display: none; }

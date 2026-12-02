@@ -18,7 +18,7 @@
     <label class="champ">Photo ou capture de ton emploi du temps (JPEG, PNG)<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" required></label>
     <button type="submit" class="bouton bouton--principal"{% if not ia_active %} disabled{% endif %}>Lire la photo</button>
   </form>
-  <p class="aide">{% if ia_active %}L'IA propose les créneaux qu'elle lit ; tu gardes ceux de tes classes et tu corriges avant d'enregistrer.{% else %}Cette fonction utilise l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>.{% endif %}</p>
+  <p class="aide">{% if ia_active %}L'IA propose les créneaux qu'elle lit ; tu gardes ceux de tes classes et tu corriges avant d'enregistrer.{% else %}Cette fonction utilise l'IA : configure l'IA dans <a href="/parametres#cle-api">Paramètres</a>.{% endif %}</p>
 </details>
 {% endif %}
 

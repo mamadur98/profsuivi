@@ -9,7 +9,7 @@
 
 {% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Génération impossible</span><span>{{ erreur }}</span></div>{% endif %}
 {% if not ia_active %}
-<div class="alerte alerte--info"><span class="alerte-titre">Clé API nécessaire</span><span>Le générateur utilise l'IA Claude. Ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a> pour l'activer.</span></div>
+<div class="alerte alerte--info"><span class="alerte-titre">IA à configurer</span><span>Le générateur utilise une IA (Claude ou un autre service). Configure-la dans <a href="/parametres#cle-api">Paramètres</a> pour l'activer.</span></div>
 {% endif %}
 
 <div class="deux-colonnes">
@@ -84,7 +84,7 @@
     </div>
 
     <button type="submit" class="bouton bouton--principal bouton--grand"{% if not ia_active %} disabled aria-describedby="aide-cle"{% endif %}>Générer</button>
-    {% if not ia_active %}<p id="aide-cle" class="aide">Ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a> pour générer.</p>{% endif %}
+    {% if not ia_active %}<p id="aide-cle" class="aide">Configure l'IA dans <a href="/parametres#cle-api">Paramètres</a> pour générer.</p>{% endif %}
     <p class="aide">L'IA reçoit ta demande, le texte des cours de la source, les compétences du référentiel, ta méthodologie et l'entreprise. Aucune donnée d'élève.</p>
   </form>
 

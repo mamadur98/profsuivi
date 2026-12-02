@@ -78,7 +78,7 @@
     </label>
     <button type="submit" class="bouton bouton--principal"{% if not ia_active %} disabled aria-describedby="aide-analyse"{% endif %}>Analyser et mettre à jour</button>
   </form>
-  <p id="aide-analyse" class="aide">{% if ia_active %}L'IA te montre d'abord ce qu'elle a compris : rien n'est changé avant ta validation.{% else %}L'analyse utilise l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>. En attendant, mets les statuts à jour dans le tableau.{% endif %}</p>
+  <p id="aide-analyse" class="aide">{% if ia_active %}L'IA te montre d'abord ce qu'elle a compris : rien n'est changé avant ta validation.{% else %}L'analyse utilise l'IA : configure l'IA dans <a href="/parametres#cle-api">Paramètres</a>. En attendant, mets les statuts à jour dans le tableau.{% endif %}</p>
 </section>
 
 {% include "referentiel/_jauge.html" %}

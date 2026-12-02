@@ -97,9 +97,9 @@ def test_analyse_d_un_fichier_et_d_une_photo(client, app, faux_ia, classe):
 
 def test_analyse_sans_cle(client, classe):
     page = client.get(f"/referentiel?classe={classe.id}").text
-    assert re.search(r"Analyser et mettre à jour", page) and "ajoute ta clé API" in page
+    assert re.search(r"Analyser et mettre à jour", page) and "configure l'IA dans" in page
     reponse = client.post("/referentiel/analyse", data={"classe": classe.id, "notes_titulaire": "BC1 fini"})
-    assert reponse.status_code == 400 and "clé API" in reponse.text
+    assert reponse.status_code == 400 and "Configure l&#39;IA" in reponse.text
 
 
 # --- Photo de l'emploi du temps -----------------------------------------------------

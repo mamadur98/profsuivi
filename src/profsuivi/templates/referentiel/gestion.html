@@ -69,6 +69,6 @@
     </label>
     <button type="submit" class="bouton bouton--contour"{% if not ia_active %} disabled{% endif %}>Découper avec l'IA</button>
   </form>
-  {% if not ia_active %}<p class="aide">Le découpage d'un PDF utilise l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>. Sinon, saisis le référentiel au format décrit dans le fichier FORMAT.md fourni avec ProfSuivi.</p>{% endif %}
+  {% if not ia_active %}<p class="aide">Le découpage d'un PDF utilise l'IA : configure l'IA dans <a href="/parametres#cle-api">Paramètres</a>. Sinon, saisis le référentiel au format décrit dans le fichier FORMAT.md fourni avec ProfSuivi.</p>{% endif %}
 </section>
 {% endblock %}

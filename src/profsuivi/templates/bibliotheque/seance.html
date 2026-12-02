@@ -83,7 +83,7 @@
       <label class="champ">Notes<textarea name="notes" rows="3" placeholder="Déroulé, matériel, remarques…">{{ seance.notes }}</textarea></label>
       <div class="actions">
         <button type="submit" class="bouton bouton--principal">Enregistrer</button>
-        <button type="submit" formaction="/bibliotheque/seances/{{ seance.id }}/rattacher" formnovalidate class="bouton bouton--secondaire"{% if not ia_active %} disabled title="Ajoute ta clé API dans Paramètres"{% endif %}>Proposer l'activité et les compétences</button>
+        <button type="submit" formaction="/bibliotheque/seances/{{ seance.id }}/rattacher" formnovalidate class="bouton bouton--secondaire"{% if not ia_active %} disabled title="Configure l'IA dans Paramètres"{% endif %}>Proposer l'activité et les compétences</button>
       </div>
       <p class="aide">L'IA lit le cours et propose son rattachement au référentiel ; tu valides en enregistrant.</p>
     </form>

@@ -28,7 +28,7 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
 - Après une action, rediriger avec `?ok=<code>` : le message correspondant (dictionnaire `MESSAGES` de `web.py`) s'affiche en haut de la page.
 - Champs simples d'une fiche : enregistrement automatique avec HTMX (`hx-trigger="change, input delay:800ms, submit"`), la réponse met à jour l'état « Enregistré » et, via `hx-swap-oob`, les parties de la page qui en dépendent. Le formulaire garde `action`/`method` pour fonctionner sans JavaScript.
 - PDF : moteur `services/pdf.py` (fpdf2, polices TTF embarquées de `polices/`), fichiers rangés dans `fichiers/exports/`. Les caractères absents des polices (ex. espace fine insécable) sont remplacés par `pdf.propre`.
-- IA : tout passe par `services/ia.py` (`ia.appeler`, consignes dans `prompts/`). Lire la skill `claude-api` avant d'y toucher. Les tests remplacent `ia._executer` : jamais de vrai appel.
+- IA : tout passe par `services/ia.py` (`ia.appeler`, consignes dans `prompts/`), avec Claude (SDK `anthropic`) ou un service compatible OpenAI. Lire la skill `claude-api` avant de toucher à la partie Claude. Les tests remplacent `ia._executer` (Claude) ou `ia._requete` (autres services) : jamais de vrai appel.
 - `web.page()` calcule la pastille du menu (séances à valider) et synchronise le cahier de textes à chaque page complète.
 - Couleurs : variables CSS de `static/css/profsuivi.css`. Composants (jauge, barre, alerte, chiffre clé) : `templates/_composants.html`. Pour les voir tous : page `/charte`.
 

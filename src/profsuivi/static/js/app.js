@@ -75,6 +75,25 @@ document.addEventListener("submit", function (evenement) {
   setTimeout(function () { formulaire.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; }); }, 0);
 });
 
+// Paramètres de l'IA : les boutons « Claude / Autre service » montrent le formulaire correspondant,
+// et le choix d'un service connu remplit son adresse.
+function majServiceIA() {
+  const choisi = document.querySelector("[data-bascule-service]:checked");
+  document.querySelectorAll("form[data-service]").forEach(function (formulaire) {
+    formulaire.hidden = !!choisi && formulaire.getAttribute("data-service") !== choisi.value;
+  });
+}
+document.addEventListener("change", function (evenement) {
+  const cible = evenement.target;
+  if (cible.hasAttribute && cible.hasAttribute("data-bascule-service")) majServiceIA();
+  if (cible.hasAttribute && cible.hasAttribute("data-remplit-adresse") && cible.selectedOptions[0]) {
+    const adresse = cible.selectedOptions[0].getAttribute("data-adresse");
+    const champ = cible.form && cible.form.querySelector('[name="url"]');
+    if (adresse && champ) champ.value = adresse;
+  }
+});
+majServiceIA();
+
 // Sur petit écran, le bouton « Menu » ouvre et ferme le menu latéral.
 (function () {
   "use strict";

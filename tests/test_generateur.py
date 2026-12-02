@@ -162,14 +162,14 @@ def test_banque_d_entreprises(app, session, faux_ia):
 
 def test_sans_cle_le_generateur_est_grise(client):
     page = client.get("/generateur").text
-    assert "Clé API nécessaire" in page and re.search(r'bouton--grand"\s+disabled', page)
+    assert "IA à configurer" in page and re.search(r'bouton--grand"\s+disabled', page)
     assert "Ajouter (infos publiques)</button>" in client.get("/entreprises").text
     assert re.search(r'value="reelle" class="[^"]*"\s+disabled', client.get("/entreprises").text)
 
 
 def test_generer_depuis_l_ecran(client, app, faux_ia):
     page = client.get("/generateur?demande=Contr%C3%B4le%20type%20BC2").text
-    assert "Contrôle type BC2</textarea>" in page and "Clé API nécessaire" not in page
+    assert "Contrôle type BC2</textarea>" in page and "IA à configurer" not in page
     reponse = client.post("/generateur", data={"texte": "Contrôle type BC2", "type": "controle", "format": "qcm", "duree_min": "60",
                                                "bareme": "20", "mode_entreprise": "aucune", "corrige": "1"}, follow_redirects=False)  # fmt: skip
     assert reponse.status_code == 303
@@ -217,7 +217,7 @@ def test_cle_dans_les_parametres(client, app, monkeypatch):
     page = client.get("/parametres").text
     assert "sk-ant-…abcd" in page and "sk-ant-api03-0123456789abcd" not in page
     monkeypatch.setattr(ia, "_client", lambda cle: SimpleNamespace(models=SimpleNamespace(retrieve=lambda modele: None)))
-    assert "La clé fonctionne" in client.post("/parametres/cle/tester").text
+    assert "L&#39;IA fonctionne" in client.post("/parametres/cle/tester").text
     client.post("/parametres/cle/supprimer")
     assert not ia.disponible(app.state.emplacements)
     assert client.post("/parametres/cle", data={"cle": ""}).status_code == 400

@@ -8,7 +8,7 @@ Elle t'aide à :
 - **compter tes heures** de cours, faites et prévues, en tenant compte des vacances, des jours fériés et des stages (PFMP) ;
 - **tenir ton cahier de textes** : chaque séance passée de ton emploi du temps est à pointer, « faite » ou « annulée » avec son motif ;
 - **ranger tes cours** (Word, PDF, PowerPoint) par activité et par dossier, et décrire ta méthodologie ;
-- **générer avec l'IA** des exercices, fiches d'activité, contrôles et sujets type examen à partir de tes cours, avec une entreprise réelle ou fictive (clé API Claude nécessaire) ;
+- **générer avec l'IA** des exercices, fiches d'activité, contrôles et sujets type examen à partir de tes cours, avec une entreprise réelle ou fictive (Claude ou un autre service d'IA, avec ton propre compte) ;
 - **exporter en PDF** chaque écran, un récapitulatif mensuel de tes heures, ou un bilan complet (par exemple pour la passation au titulaire) ;
 - **repartir de zéro** chaque année, sans perdre tes cours.
 
@@ -61,20 +61,24 @@ Laisse la fenêtre du terminal ouverte pendant que tu utilises ProfSuivi. Ferme-
 
 ProfSuivi fonctionne **sans Internet**, sauf les fonctions IA et l'import du calendrier scolaire officiel.
 
-## La clé API Claude (pour les fonctions IA)
+## L'IA (pour les fonctions IA)
 
-Les fonctions IA (générateur de documents, analyse du texte du titulaire, lecture d'une photo d'emploi du temps, séance « dans ton style », découpage d'un référentiel PDF) utilisent l'IA **Claude** d'Anthropic, avec **ta propre clé**. Sans clé, ProfSuivi marche quand même : ces boutons sont simplement grisés.
+Les fonctions IA (générateur de documents, analyse du texte du titulaire, lecture d'une photo d'emploi du temps, séance « dans ton style », découpage d'un référentiel PDF) utilisent une IA avec **ton propre compte**. Sans IA configurée, ProfSuivi marche quand même : ces boutons sont simplement grisés.
 
-Pour obtenir une clé :
+Tout se règle dans **Paramètres › Intelligence artificielle**. Deux possibilités :
+
+**Claude, d'Anthropic (recommandé)** : les consignes de ProfSuivi ont été réglées pour lui.
 
 1. crée un compte sur la console d'Anthropic : <https://console.anthropic.com> ;
 2. ajoute un peu de crédit (paiement à l'usage : quelques euros suffisent pour commencer) ;
 3. dans « API Keys », crée une clé, copie-la ;
-4. dans ProfSuivi, ouvre **Paramètres › Clé API Claude**, colle-la, puis clique sur « Tester la clé ».
+4. colle-la dans Paramètres, choix « Claude », puis clique sur « Tester ».
 
-**Combien ça coûte ?** Tu paies Anthropic à l'usage, selon la longueur de tes cours et des documents générés. Un document coûte en général de quelques centimes à quelques dizaines de centimes d'euro ; un usage régulier revient à quelques euros par mois. Tu peux fixer une limite de dépense dans la console d'Anthropic.
+**Un autre service** : tout service « compatible OpenAI » convient, par exemple Mistral (entreprise française), OpenAI (ChatGPT), Google Gemini, OpenRouter, ou une IA installée sur ton ordinateur avec [Ollama](https://ollama.com) (gratuite, sans clé, mais il faut un ordinateur assez puissant). Choisis « Autre service », le service (son adresse se remplit toute seule), écris le **nom du modèle** (indiqué dans la documentation du service), colle ta clé, puis clique sur « Tester ». Avec un autre modèle que Claude, les résultats peuvent être de qualité différente ; pour lire une photo, le modèle doit accepter les images.
 
-Ta clé reste sur ton ordinateur, dans le fichier `.env` de ton dossier de données. Elle n'est jamais incluse dans les sauvegardes.
+**Combien ça coûte ?** Tu paies le service d'IA à l'usage, selon la longueur de tes cours et des documents générés. Avec Claude, un document coûte en général de quelques centimes à quelques dizaines de centimes d'euro ; un usage régulier revient à quelques euros par mois. Tu peux fixer une limite de dépense dans la console du service.
+
+Tes réglages et ta clé restent sur ton ordinateur, dans le fichier `.env` de ton dossier de données. Ils ne sont jamais inclus dans les sauvegardes.
 
 ## Où sont mes données ?
 
@@ -87,7 +91,7 @@ Dans le dossier **`ProfSuivi-donnees`** de ton dossier personnel (`~/ProfSuivi-d
 | `fichiers/generes/` | les documents générés exportés en Word et PDF |
 | `fichiers/exports/` | les PDF exportés (récapitulatifs, bilans, écrans) |
 | `sauvegardes/` | les sauvegardes automatiques |
-| `.env` | ta clé API Claude |
+| `.env` | les réglages de l'IA (service, modèle, clé) |
 
 ## Sauvegarder et restaurer
 
@@ -129,7 +133,7 @@ Si tu préfères ne pas exécuter le script d'installation :
 
 ## Confidentialité
 
-Chaque installation est indépendante : pas de compte, pas de serveur central, pas de statistiques d'utilisation. Rien n'est envoyé ailleurs que vers l'API Claude, et seulement quand tu utilises une fonction IA (le texte de tes cours, ta demande, ton référentiel ; jamais de nom d'élève). L'import du calendrier officiel n'envoie que l'année et la zone de vacances.
+Chaque installation est indépendante : pas de compte, pas de serveur central, pas de statistiques d'utilisation. Rien n'est envoyé ailleurs que vers le service d'IA que tu as choisi, et seulement quand tu utilises une fonction IA (le texte de tes cours, ta demande, ton référentiel ; jamais de nom d'élève). L'import du calendrier officiel n'envoie que l'année et la zone de vacances.
 
 ## Partager un référentiel avec un collègue
 
