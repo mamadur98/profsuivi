@@ -6,7 +6,7 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
 
 ## Où on en est
 
-**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (prochain : lot 10, nouvelle année).
+**Lire d'abord `docs/AVANCEMENT.md`** : lots faits, décisions prises, ce qui reste (prochain : lot 11, exports PDF).
 
 ## Méthode
 
@@ -23,6 +23,7 @@ Le cahier des charges complet est dans `prive/CAHIER_DES_CHARGES.md`. Ce dossier
 - **Fonctionne hors connexion** : aucun CDN. Les polices et htmx sont servis depuis `static/`.
 - **Vocabulaire paramétrable** (bloc, activité, dossier, groupes, semaines A/B) : ne pas écrire « P1 / P2 » en dur.
 - Toute action qui modifie des données passe par une requête POST, protégée par `securite.py` (hôte et origine vérifiés).
+- Écrans liés à l'année : dépendance `annee_courante` (année active, ou année archivée consultée en lecture seule : les requêtes POST y sont refusées).
 - Tant que l'assistant de démarrage n'est pas terminé, les écrans du menu renvoient vers `/demarrage` (dépendance `exiger_demarrage`). Paramètres et `/charte` restent accessibles.
 - Après une action, rediriger avec `?ok=<code>` : le message correspondant (dictionnaire `MESSAGES` de `web.py`) s'affiche en haut de la page.
 - Champs simples d'une fiche : enregistrement automatique avec HTMX (`hx-trigger="change, input delay:800ms, submit"`), la réponse met à jour l'état « Enregistré » et, via `hx-swap-oob`, les parties de la page qui en dépendent. Le formulaire garde `action`/`method` pour fonctionner sans JavaScript.

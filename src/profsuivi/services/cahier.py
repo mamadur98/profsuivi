@@ -109,6 +109,8 @@ def synchroniser(session: Session, annee: AnneeScolaire, maintenant: datetime | 
     lieu d'être (créneau supprimé, vacances ou PFMP ajoutées ensuite). Les séances déjà
     pointées (faites ou annulées) sont toujours gardées. Renvoie le nombre de changements.
     """
+    if annee.archivee:
+        return 0  # une année archivée ne bouge plus
     maintenant = maintenant or datetime.now()
     changements = 0
     for etablissement in etabs.lister(session, annee):

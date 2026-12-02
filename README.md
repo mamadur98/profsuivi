@@ -4,7 +4,7 @@ Application de suivi pour les enseignants, qui tourne **sur ton ordinateur** et 
 
 Elle sert à suivre ta progression dans le référentiel, tes heures de cours (faites et prévues) et ton cahier de textes. Elle range aussi tes séances déjà préparées et, avec une clé API Claude, génère des exercices, des contrôles et des fiches d'activité à partir de tes cours.
 
-> **État actuel : lots 1 à 9.** Les fonctions IA (analyse du texte du titulaire, lecture d'une photo d'emploi du temps, rattachement des cours au référentiel, séance « dans ton style »), le générateur de documents (avec ta clé API Claude), la banque d'entreprises, le tableau de bord, le socle, l'assistant de démarrage, les établissements, le suivi du référentiel (Bac Pro AGOrA fourni), la bibliothèque de cours, l'emploi du temps, le calendrier et le cahier de textes (avec le récapitulatif mensuel en PDF) sont en place. Les autres écrans arrivent lot par lot.
+> **État actuel : lots 1 à 10.** La nouvelle année (archivage de l'année en cours, consultable ensuite en lecture seule), les fonctions IA (analyse du texte du titulaire, lecture d'une photo d'emploi du temps, rattachement des cours au référentiel, séance « dans ton style »), le générateur de documents (avec ta clé API Claude), la banque d'entreprises, le tableau de bord, le socle, l'assistant de démarrage, les établissements, le suivi du référentiel (Bac Pro AGOrA fourni), la bibliothèque de cours, l'emploi du temps, le calendrier et le cahier de textes (avec le récapitulatif mensuel en PDF) sont en place. Les autres écrans arrivent lot par lot.
 
 ## Ouvrir ProfSuivi
 

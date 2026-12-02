@@ -141,7 +141,6 @@ PARAMETRES = Ecran(
     construit=True,
 )
 
-LOT_NOUVELLE_ANNEE = 10
 
 
 def est_actif(ecran: Ecran, chemin: str) -> bool:

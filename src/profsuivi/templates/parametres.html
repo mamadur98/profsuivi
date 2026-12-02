@@ -90,6 +90,28 @@
   </section>
 </div>
 
+{% if annees | length > 1 %}
+<section class="carte" aria-labelledby="titre-annees">
+  <h2 id="titre-annees">Années scolaires</h2>
+  <div class="lignes">
+    {% for a in annees %}
+    <div class="ligne">
+      <span><b>{{ a.libelle }}</b></span>
+      {% if a.active %}<span class="badge badge--statut-en-cours">En cours</span>
+      {% else %}
+      <span class="actions">
+        <span class="badge badge--statut-termine">Archivée</span>
+        {% if consultation and consultation.id == a.id %}<span class="texte-2 petit">Consultée en ce moment</span>
+        {% else %}<form method="post" action="/annees/consulter"><input type="hidden" name="annee" value="{{ a.id }}"><button type="submit" class="bouton bouton--secondaire bouton--petit">Consulter (lecture seule)</button></form>{% endif %}
+      </span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="aide">Une année archivée s'affiche dans tous les écrans, sans pouvoir être modifiée. Un bandeau permet de revenir à l'année en cours.</p>
+</section>
+{% endif %}
+
 <section class="carte" aria-labelledby="titre-automatiques">
   <h2 id="titre-automatiques">Sauvegardes automatiques</h2>
   <p class="texte-2">ProfSuivi en crée une avant chaque restauration et avant chaque mise à jour. Les {{ garder }} plus récentes sont gardées.</p>

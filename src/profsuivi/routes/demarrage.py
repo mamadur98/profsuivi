@@ -6,9 +6,10 @@ cours de route, il reprend à la première étape incomplète.
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from ..db import obtenir_session
+from ..modeles import AnneeScolaire
 from ..services import etablissements as etabs
 from ..services import referentiel as refs
 from ..services.annee import (
@@ -76,6 +77,7 @@ def _afficher(request: Request, session: Session, etape: str, contexte: dict | N
             "texte_groupes": etabs.texte_groupes,
             "fournis": refs.fournis(),
             "installes": {r.identifiant: r for r in refs.lister(session)},
+            "nouvelle_annee": any(a.archivee for a in session.exec(select(AnneeScolaire))),
             **(contexte or {}),
         },
         status_code=status_code,

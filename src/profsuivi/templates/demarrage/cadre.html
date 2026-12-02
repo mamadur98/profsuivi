@@ -5,7 +5,7 @@
 <div class="demarrage">
   <header class="demarrage-entete">
     <span class="logo-texte">ProfSuivi</span>
-    <a href="/parametres">J'ai déjà une sauvegarde à restaurer</a>
+    {% if nouvelle_annee %}<span class="badge badge--lot">Nouvelle année {{ annee.libelle if annee else "" }}</span>{% else %}<a href="/parametres">J'ai déjà une sauvegarde à restaurer</a>{% endif %}
   </header>
 
   <main id="contenu" class="demarrage-carte" tabindex="-1">

@@ -11,8 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import NOM_APPLICATION, __version__, config
-from .dependances import DemarrageRequis
-from .routes import bibliotheque, cahier, demarrage, entreprises, generateur, emploi_du_temps, etablissements, pages, parametres, referentiel, systeme
+from .dependances import DemarrageRequis, LectureSeule
+from .routes import annees, bibliotheque, cahier, demarrage, entreprises, generateur, emploi_du_temps, etablissements, pages, parametres, referentiel, systeme
 from .securite import ProtectionLocale
 from .services.sauvegarde import ouvrir_base_avec_sauvegarde
 from .web import page
@@ -35,6 +35,16 @@ async def _erreur_http(request: Request, exc: StarletteHTTPException):
             status_code=404,
         )
     return await http_exception_handler(request, exc)
+
+
+async def _lecture_seule(request: Request, exc: LectureSeule):
+    return page(
+        request,
+        "erreur.html",
+        {"titre": "Année archivée : lecture seule",
+         "message": f"Tu consultes l'année {exc.annee.libelle}, archivée : elle ne peut plus être modifiée. Reviens à l'année en cours pour travailler."},  # fmt: skip
+        status_code=403,
+    )
 
 
 async def _vers_demarrage(request: Request, exc: DemarrageRequis):
@@ -73,8 +83,10 @@ def creer_application(dossier_donnees: Path | None = None) -> FastAPI:
         generateur.router,
         entreprises.router,
         parametres.router,
+        annees.router,
     ):
         app.include_router(routeur)
     app.add_exception_handler(StarletteHTTPException, _erreur_http)
     app.add_exception_handler(DemarrageRequis, _vers_demarrage)
+    app.add_exception_handler(LectureSeule, _lecture_seule)
     return app

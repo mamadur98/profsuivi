@@ -1,6 +1,6 @@
 """Dépendances FastAPI partagées par les écrans."""
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlmodel import Session
 
 from .db import obtenir_session
@@ -12,12 +12,28 @@ class DemarrageRequis(Exception):
     """L'assistant de démarrage n'est pas terminé : l'application y renvoie."""
 
 
+class LectureSeule(Exception):
+    """Une année archivée est consultée : rien ne peut y être modifié."""
+
+    def __init__(self, annee: AnneeScolaire) -> None:
+        super().__init__(annee.libelle)
+        self.annee = annee
+
+
 def exiger_demarrage(session: Session = Depends(obtenir_session)) -> None:
     if not demarrage_termine(session):
         raise DemarrageRequis()
 
 
-def annee_courante(session: Session = Depends(obtenir_session)) -> AnneeScolaire:
+def annee_courante(request: Request, session: Session = Depends(obtenir_session)) -> AnneeScolaire:
+    """L'année affichée : l'année active, ou l'année archivée que l'on consulte (lecture seule)."""
+    from .services import nouvelle_annee
+
+    consultee = nouvelle_annee.archivee(session, request.cookies.get(nouvelle_annee.COOKIE))
+    if consultee is not None:
+        if request.method not in ("GET", "HEAD"):
+            raise LectureSeule(consultee)
+        return consultee
     annee = annee_active(session)
     if annee is None:
         raise DemarrageRequis()

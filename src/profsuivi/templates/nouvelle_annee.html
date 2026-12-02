@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle année{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre">Année en cours : {{ annee.libelle }}</div>
+    <h1>Démarrer une nouvelle année</h1>
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Impossible de continuer</span><span>{{ erreur }}</span></div>{% endif %}
+
+<section class="carte" aria-labelledby="titre-quoi">
+  <h2 id="titre-quoi">Ce qui va se passer</h2>
+  <ul class="liste-puces">
+    <li>L'année <b>{{ annee.libelle }}</b> est <b>archivée</b> : tu pourras toujours la consulter, en lecture seule (Paramètres › Années scolaires).</li>
+    <li>La nouvelle année démarre vide : <b>suivi, heures, cahier de textes, calendrier et emploi du temps</b> repartent de zéro.</li>
+    <li>L'assistant de démarrage s'ouvre ensuite pour ajouter tes établissements et tes classes.</li>
+    <li>ProfSuivi fait d'abord une <b>sauvegarde automatique</b> de toutes tes données.</li>
+  </ul>
+</section>
+
+<form method="post" action="/nouvelle-annee" class="carte" aria-labelledby="titre-garder" novalidate>
+  <label class="champ champ--court">Nouvelle année scolaire
+    <input name="libelle" value="{{ valeurs.libelle }}" inputmode="numeric" placeholder="2027-2028">
+  </label>
+
+  <fieldset class="groupe-champs">
+    <legend id="titre-garder">Ce que je garde</legend>
+    {% for code, (libelle, detail) in a_garder.items() %}
+    <label class="case"><input type="checkbox" name="garder" value="{{ code }}"{% if code in valeurs.garder %} checked{% endif %}> <span><b>{{ libelle }}</b> <span class="texte-2">· {{ detail }}</span></span></label>
+    {% endfor %}
+    <p class="aide">Ce que tu décoches est supprimé (sauf les référentiels, gardés pour que l'année archivée reste lisible).</p>
+  </fieldset>
+
+  <label class="case"><input type="checkbox" name="reprendre" value="1"{% if valeurs.reprendre %} checked{% endif %}> Reprendre mes établissements et mes classes (noms, groupes, salles, contacts), sans leur emploi du temps ni leur suivi</label>
+
+  <label class="case case--haut"><input type="checkbox" name="confirmation" value="1"> <span>Je comprends que l'année {{ annee.libelle }} sera archivée et ne pourra plus être modifiée.</span></label>
+
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand">Archiver et démarrer la nouvelle année</button>
+    <a class="bouton bouton--secondaire" href="/">Annuler</a>
+  </div>
+</form>
+{% endblock %}

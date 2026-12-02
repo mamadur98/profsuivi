@@ -8,7 +8,7 @@ from fastapi.templating import Jinja2Templates
 from sqlmodel import Session
 
 from . import __version__, format_fr
-from .navigation import ECRANS, LOT_NOUVELLE_ANNEE, PARAMETRES, est_actif
+from .navigation import ECRANS, PARAMETRES, est_actif
 from .services import ia
 
 DOSSIER_GABARITS = Path(__file__).resolve().parent / "templates"
@@ -64,7 +64,6 @@ gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))
 gabarits.env.globals.update(
     navigation=ECRANS,
     ecran_parametres=PARAMETRES,
-    lot_nouvelle_annee=LOT_NOUVELLE_ANNEE,
     version=__version__,
     est_actif=est_actif,
 )
@@ -96,10 +95,21 @@ def badges(request: Request) -> dict[str, int]:
         return {"/cahier-de-textes": cahier.nombre_a_valider(session, annee)}
 
 
+def annee_consultee(request: Request):
+    """L'année archivée consultée en lecture seule (cookie), pour le bandeau en haut des pages."""
+    from .services import nouvelle_annee
+
+    if not request.cookies.get(nouvelle_annee.COOKIE) or not hasattr(request.app.state, "moteur"):
+        return None
+    with Session(request.app.state.moteur) as session:
+        return nouvelle_annee.archivee(session, request.cookies.get(nouvelle_annee.COOKIE))
+
+
 def page(request: Request, gabarit: str, contexte: dict[str, Any] | None = None, status_code: int = 200):
     complet = {
         "chemin": request.url.path,
         "badges": badges(request),
+        "consultation": annee_consultee(request),
         "ia_active": hasattr(request.app.state, "emplacements") and ia.disponible(request.app.state.emplacements),
         "flash": MESSAGES.get(request.query_params.get("ok", "")),
         "erreurs": {},

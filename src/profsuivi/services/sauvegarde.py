@@ -34,7 +34,9 @@ GARDER_AUTOMATIQUES = 10
 PREFIXE_AUTO = f"{NOM_APPLICATION}_auto_"
 MOTIF_RESTAURATION = "avant-restauration"
 MOTIF_MISE_A_JOUR = "avant-mise-a-jour"
+MOTIF_NOUVELLE_ANNEE = "avant-nouvelle-annee"
 LIBELLES_MOTIFS = {
+    MOTIF_NOUVELLE_ANNEE: "Avant la nouvelle année",
     MOTIF_RESTAURATION: "Avant une restauration",
     MOTIF_MISE_A_JOUR: "Avant une mise à jour",
 }

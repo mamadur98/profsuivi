@@ -650,3 +650,12 @@ form[aria-busy="true"] { cursor: progress; }
 }
 .ligne-erreur td { background: var(--rouge-pale); }
 details.carte > summary { min-height: 0; }
+
+/* ---------- Nouvelle année et années archivées ---------- */
+
+a.menu-nouvelle-annee { display: flex; align-items: center; justify-content: center; text-align: center; }
+a.menu-nouvelle-annee:hover { background: var(--menu-survol); color: #fff; text-decoration: none; }
+a.menu-nouvelle-annee.actif { border-color: var(--bleu); }
+.bouton--lien { padding: 0; font: inherit; font-weight: 600; color: var(--bleu); background: none; border: none; text-decoration: underline; cursor: pointer; }
+.bandeau-consultation { margin: 0; }
+.champ--court { max-width: 260px; }

@@ -20,11 +20,16 @@
     {% endfor %}
     <div class="menu-espace"></div>
     <a href="{{ ecran_parametres.chemin }}" class="menu-lien{% if est_actif(ecran_parametres, chemin) %} actif" aria-current="page{% endif %}">{{ ecran_parametres.titre }}</a>
-    <button type="button" class="menu-nouvelle-annee" disabled aria-describedby="aide-nouvelle-annee">Démarrer une nouvelle année</button>
-    <span id="aide-nouvelle-annee" class="menu-aide">Disponible au lot {{ lot_nouvelle_annee }}</span>
+    <a href="/nouvelle-annee" class="menu-nouvelle-annee{% if chemin == '/nouvelle-annee' %} actif" aria-current="page{% endif %}">Démarrer une nouvelle année</a>
   </nav>
 
   <main id="contenu" class="contenu" tabindex="-1">
+    {% if consultation %}
+    <form method="post" action="/annees/revenir" class="alerte alerte--retard bandeau-consultation" role="status">
+      <span class="alerte-titre">Année {{ consultation.libelle }} (archivée) · lecture seule</span>
+      <span>Tu consultes une année archivée : rien ne peut y être modifié. <button type="submit" class="bouton--lien">Revenir à l'année en cours</button></span>
+    </form>
+    {% endif %}
     {% if flash %}
     <div class="alerte alerte--succes" role="status">
       <span class="alerte-titre">{{ flash[0] }}</span>

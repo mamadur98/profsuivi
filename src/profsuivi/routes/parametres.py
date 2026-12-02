@@ -61,9 +61,17 @@ def _afficher(
             "erreur_cle": erreur_cle,
             "test_cle": test_cle,
             "cle_enregistree": ia.cle_masquee(cle) if (cle := ia.lire_cle(emplacements)) else "",
+            "annees": _annees(request),
         },
         status_code=status_code,
     )
+
+
+def _annees(request: Request) -> list:
+    from ..services import nouvelle_annee
+
+    with Session(request.app.state.moteur) as session:
+        return nouvelle_annee.lister(session)
 
 
 @router.get("", response_class=HTMLResponse)
