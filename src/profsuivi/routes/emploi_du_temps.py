@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
@@ -10,6 +10,7 @@ from ..db import obtenir_session
 from ..dependances import annee_courante, exiger_demarrage
 from ..modeles import AnneeScolaire, Classe, Creneau, Etablissement, JourSansCours, Periode
 from ..navigation import ECRANS
+from ..services import assistants, ia
 from ..services import calendrier as cal
 from ..services import etablissements as etabs
 from ..services.calendrier import choix_pour, couleur_creneau, libelles_cles
@@ -227,6 +228,77 @@ def alternance(
         session.rollback()
         return _afficher_edt(request, session, annee, choisi, None, str(probleme), status_code=400)
     return _aller(f"/emploi-du-temps?etablissement={choisi.id}&ok=alternance_enregistree")
+
+
+# --- Import depuis une photo (IA) ---------------------------------------------------
+
+
+def _page_photo(request, session, annee, etablissement, lignes: list[dict], remarque: str = "", erreurs: dict | None = None, status_code: int = 200):
+    return page(
+        request,
+        "emploi_du_temps/photo.html",
+        {"ecran": ECRAN_EDT, "annee": annee, "etablissement": etablissement, "lignes": lignes, "remarque": remarque, "erreurs": erreurs or {},
+         "jours": cal.JOURS, "semaines": cal.SEMAINES, "choix_pour": choix_pour(etablissement), "alternance": etablissement.alternance_ab},  # fmt: skip
+        status_code=status_code,
+    )
+
+
+@router.post("/emploi-du-temps/photo", response_class=HTMLResponse)
+def lire_photo(
+    request: Request,
+    etablissement: int = Form(...),
+    photo: UploadFile | None = File(None),
+    session: Session = Depends(obtenir_session),
+    annee: AnneeScolaire = Depends(annee_courante),
+):
+    choisi = _exiger_etablissement(session, annee, etablissement)
+    try:
+        if photo is None or not photo.filename:
+            raise ErreurSaisie("Choisis la photo de ton emploi du temps.")
+        image = ia.bloc_image(photo.file.read(), photo.filename)
+        lus, remarque = assistants.lire_photo_edt(request.app.state.emplacements, choisi, image)
+    except (ErreurSaisie, ia.ErreurIA) as probleme:
+        return _afficher_edt(request, session, annee, choisi, None, str(probleme), status_code=400)
+    lignes = [
+        {"garder": l.reconnu, "pour": l.pour, "jour": l.jour, "debut": l.debut, "fin": l.fin, "intitule": l.intitule,
+         "salle": l.salle, "semaine": l.semaine, "lu": " · ".join(x for x in (l.classe_lue, l.groupe_lu) if x)}
+        for l in lus
+    ]  # fmt: skip
+    return _page_photo(request, session, annee, choisi, lignes, remarque)
+
+
+@router.post("/emploi-du-temps/photo/valider", response_class=HTMLResponse)
+async def valider_photo(request: Request, session: Session = Depends(obtenir_session), annee: AnneeScolaire = Depends(annee_courante)):
+    formulaire = await request.form()
+    choisi = _exiger_etablissement(session, annee, int(str(formulaire.get("etablissement", "0")) or 0))
+    lignes, erreurs = [], {}
+    for i in range(min(int(str(formulaire.get("nombre", "0")) or 0), 200)):
+        ligne = {cle: str(formulaire.get(f"l{i}_{cle}", "")) for cle in ("pour", "jour", "debut", "fin", "intitule", "salle", "semaine", "lu")}
+        ligne["garder"] = bool(formulaire.get(f"l{i}_garder"))
+        ligne["jour"] = int(ligne["jour"]) if ligne["jour"].isdigit() else 0
+        lignes.append(ligne)
+        if not ligne["garder"]:
+            continue
+        try:
+            lire_pour(choisi, ligne["pour"])
+            if cal.lire_heure(ligne["fin"]) <= cal.lire_heure(ligne["debut"]):
+                raise ErreurSaisie("L'heure de fin doit être après l'heure de début.")
+        except ErreurSaisie as probleme:
+            erreurs[i] = str(probleme)
+    if erreurs:
+        return _page_photo(request, session, annee, choisi, lignes, erreurs=erreurs, status_code=400)
+    nombre = 0
+    for ligne in lignes:
+        if not ligne["garder"]:
+            continue
+        classe, groupe_id = lire_pour(choisi, ligne["pour"])
+        cal.enregistrer_creneau(
+            session, Creneau(classe_id=classe.id, jour=0, heure_debut=cal.lire_heure("8h"), heure_fin=cal.lire_heure("9h")),
+            classe=classe, groupe_id=groupe_id, jour=ligne["jour"], debut=ligne["debut"], fin=ligne["fin"], semaine=ligne["semaine"],
+            type_="ap" if "ap" in ligne["intitule"].casefold().replace("/", " ").split() else "cours", intitule=ligne["intitule"], salle=ligne["salle"],
+        )  # fmt: skip
+        nombre += 1
+    return _aller(f"/emploi-du-temps?etablissement={choisi.id}&ok=creneaux_importes")
 
 
 # --- Calendrier & stages ------------------------------------------------------------

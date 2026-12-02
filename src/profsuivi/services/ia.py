@@ -79,6 +79,30 @@ def cle_masquee(cle: str) -> str:
     return f"{cle[:7]}…{cle[-4:]}" if len(cle) > 12 else "…"
 
 
+# --- Images -------------------------------------------------------------------------
+
+TYPES_IMAGES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
+TAILLE_IMAGE_MAX = 5 * 1024 * 1024
+
+
+def bloc_image(contenu: bytes, nom: str) -> dict:
+    """Une photo à envoyer à l'IA (JPEG, PNG, WebP ou GIF, 5 Mo au plus)."""
+    import base64
+
+    extension = Path(nom or "").suffix.lower()
+    if extension not in TYPES_IMAGES:
+        raise ErreurIA("Envoie une photo au format JPEG ou PNG. (Sur iPhone, une capture d'écran ou un export en JPEG convient.)")
+    if len(contenu) > TAILLE_IMAGE_MAX:
+        raise ErreurIA("Cette photo est trop lourde (5 Mo au plus). Réduis sa taille ou fais une capture d'écran.")
+    if not contenu:
+        raise ErreurIA("Le fichier envoyé est vide.")
+    return {"type": "image", "source": {"type": "base64", "media_type": TYPES_IMAGES[extension], "data": base64.standard_b64encode(contenu).decode("ascii")}}
+
+
+def est_une_image(nom: str) -> bool:
+    return Path(nom or "").suffix.lower() in TYPES_IMAGES
+
+
 # --- Appels -------------------------------------------------------------------------
 
 

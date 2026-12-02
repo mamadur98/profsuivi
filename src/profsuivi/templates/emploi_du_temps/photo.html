@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titre %}Créneaux lus sur la photo{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/emploi-du-temps?etablissement={{ etablissement.id }}">Emploi du temps</a> · {{ etablissement.nom }}</div>
+    <h1>Créneaux lus sur la photo</h1>
+  </div>
+</header>
+
+<p class="intro texte-2">Garde les créneaux de tes classes, choisis pour qui ils sont, corrige ce qui a été mal lu, puis enregistre. <b>Rien n'est encore enregistré.</b></p>
+{% if remarque %}<div class="alerte alerte--info"><span class="alerte-titre">Remarque de l'IA</span><span>{{ remarque }}</span></div>{% endif %}
+{% if erreurs %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Certaines lignes sont à corriger</span><span>Rien n'a été enregistré : corrige les lignes signalées ou décoche-les.</span></div>{% endif %}
+
+{% if lignes %}
+<form method="post" action="/emploi-du-temps/photo/valider" class="pile">
+  <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+  <input type="hidden" name="nombre" value="{{ lignes | length }}">
+  <section class="carte carte--tableau" aria-label="Créneaux lus">
+    <table class="tableau tableau--saisie">
+      <thead><tr><th scope="col">Garder</th><th scope="col">Lu sur la photo</th><th scope="col">Pour</th><th scope="col">Jour</th><th scope="col">Début</th><th scope="col">Fin</th><th scope="col">Intitulé</th><th scope="col">Salle</th>{% if alternance %}<th scope="col">Semaine</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for l in lignes %}{% set i = loop.index0 %}
+        <tr{% if erreurs.get(i) %} class="ligne-erreur"{% endif %}>
+          <td><input type="checkbox" class="case-tableau" name="l{{ i }}_garder" value="1" aria-label="Garder la ligne {{ i + 1 }}"{% if l.garder %} checked{% endif %}></td>
+          <td class="petit texte-2">{{ l.lu or "—" }}<input type="hidden" name="l{{ i }}_lu" value="{{ l.lu }}">{% if erreurs.get(i) %}<span class="erreur-champ bloc">{{ erreurs[i] }}</span>{% endif %}</td>
+          <td><select name="l{{ i }}_pour" aria-label="Pour qui, ligne {{ i + 1 }}"><option value="">— Pas à moi —</option>{% for code, libelle in choix_pour %}<option value="{{ code }}"{% if l.pour == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></td>
+          <td><select name="l{{ i }}_jour" aria-label="Jour, ligne {{ i + 1 }}">{% for nom in jours %}<option value="{{ loop.index0 }}"{% if l.jour == loop.index0 %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select></td>
+          <td><input name="l{{ i }}_debut" value="{{ l.debut }}" size="6" aria-label="Début, ligne {{ i + 1 }}"></td>
+          <td><input name="l{{ i }}_fin" value="{{ l.fin }}" size="6" aria-label="Fin, ligne {{ i + 1 }}"></td>
+          <td><input name="l{{ i }}_intitule" value="{{ l.intitule }}" aria-label="Intitulé, ligne {{ i + 1 }}"></td>
+          <td><input name="l{{ i }}_salle" value="{{ l.salle }}" size="6" aria-label="Salle, ligne {{ i + 1 }}"></td>
+          {% if alternance %}<td><select name="l{{ i }}_semaine" aria-label="Semaine, ligne {{ i + 1 }}">{% for code, libelle in semaines.items() %}<option value="{{ code }}"{% if l.semaine == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></td>
+          {% else %}<input type="hidden" name="l{{ i }}_semaine" value="AB">{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand">Enregistrer les créneaux gardés</button>
+    <a class="bouton bouton--secondaire" href="/emploi-du-temps?etablissement={{ etablissement.id }}">Annuler</a>
+  </div>
+  <p class="aide">Les créneaux de tes classes sont cochés d'office. Choisis « Pour » pour ceux que l'IA n'a pas su rattacher.</p>
+</form>
+{% else %}
+<section class="carte"><p>Aucun créneau n'a pu être lu sur cette photo. Essaie avec une photo plus nette, ou ajoute tes créneaux à la main.</p></section>
+{% endif %}
+{% endblock %}

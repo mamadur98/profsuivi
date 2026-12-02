@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Séance dans mon style{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/bibliotheque/methodologie">Ma méthodologie de cours</a></div>
+    <h1>Générer une séance dans mon style</h1>
+  </div>
+</header>
+
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Génération impossible</span><span>{{ erreur }}</span></div>{% endif %}
+
+<form method="post" action="/bibliotheque/style" class="carte" data-attente="Préparation de la séance… (une à deux minutes)" novalidate>
+  <fieldset class="groupe-champs groupe-champs--nu">
+    <legend>Que veux-tu faire ?</legend>
+    <label class="case"><input type="radio" name="mode" value="nouvelle" data-commande-visibilite{% if valeurs.mode != "remplacer" %} checked{% endif %}> Créer une nouvelle séance</label>
+    <label class="case"><input type="radio" name="mode" value="remplacer" data-commande-visibilite{% if valeurs.mode == "remplacer" %} checked{% endif %}> Refaire une séance existante (ses fichiers actuels sont gardés)</label>
+  </fieldset>
+  <label class="champ" data-visible-si="mode=remplacer"{% if valeurs.mode != "remplacer" %} hidden{% endif %}>Séance à refaire
+    <select name="seance"><option value="">Choisis une séance</option>{% for s in seances %}<option value="{{ s.id }}"{% if valeurs.seance == s.id %} selected{% endif %}>{{ libelle_dossier(s.dossier) }} · {{ libelle_seance(s) }}</option>{% endfor %}</select>
+  </label>
+  <label class="champ">Activité
+    <select name="activite"><option value="">{{ "Celle de la séance à refaire" if valeurs.mode == "remplacer" else "Choisis l'activité" }}</option>{% with choisie = valeurs.activite %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}</select>
+  </label>
+  <label class="champ">Tes consignes (facultatif)
+    <textarea name="consignes" rows="3" placeholder="Ex. : séance de 2 h, en îlots, avec un jeu de rôle sur l'accueil téléphonique">{{ valeurs.consignes or "" }}</textarea>
+  </label>
+  <p class="aide">
+    L'IA suit ta <a href="/bibliotheque/methodologie">méthodologie</a> (déroulé type, habitudes, supports) et imite tes séances modèles :
+    {% if modeles %}{% for s in modeles %}« {{ s.titre or libelle_seance(s) }} »{% if not loop.last %}, {% endif %}{% endfor %}.{% else %}aucune choisie pour l'instant (choisis-en dans ta méthodologie pour un meilleur résultat).{% endif %}
+    Résultat : une fiche prof et une fiche élève en Word, rangées dans la bibliothèque.
+  </p>
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand"{% if not ia_active %} disabled{% endif %}>Générer la séance</button>
+    {% if not ia_active %}<span class="aide">Ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a> pour utiliser cette fonction.</span>{% endif %}
+  </div>
+</form>
+{% endblock %}

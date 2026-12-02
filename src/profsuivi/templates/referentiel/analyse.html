@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titre %}Analyse du texte du titulaire{% endblock %}
+{% block contenu %}
+<header class="entete">
+  <div>
+    <div class="surtitre"><a href="/referentiel?classe={{ classe.id }}&vue={{ vue }}&bloc={{ bloc }}">Suivi du référentiel</a> · {{ classe.nom }}</div>
+    <h1>Ce que l'IA a compris</h1>
+  </div>
+</header>
+
+<p class="intro texte-2">Voici les activités que l'IA a reconnues dans le texte{% if avec_photo %} et la photo{% endif %} du titulaire. <b>Rien n'est encore changé.</b> Décoche ce qui est faux, puis valide : le suivi sera mis à jour pour {{ libelle_vue }}.</p>
+
+{% if analyse.remarque %}<div class="alerte alerte--info"><span class="alerte-titre">Remarque de l'IA</span><span>{{ analyse.remarque }}</span></div>{% endif %}
+{% if analyse.inconnus %}<p class="aide">Codes ignorés (absents du référentiel) : {{ analyse.inconnus | join(", ") }}.</p>{% endif %}
+
+{% if analyse.lignes %}
+<form method="post" action="/referentiel/analyse/appliquer" class="pile">
+  <input type="hidden" name="classe" value="{{ classe.id }}">
+  <input type="hidden" name="vue" value="{{ vue }}">
+  <input type="hidden" name="bloc" value="{{ bloc }}">
+  <section class="carte carte--tableau" aria-label="Propositions">
+    <table class="tableau">
+      <thead><tr><th scope="col">Appliquer</th><th scope="col">Activité</th><th scope="col">Aujourd'hui</th><th scope="col">Proposé</th><th scope="col">Évaluée</th><th scope="col">Extrait du texte</th></tr></thead>
+      <tbody>
+        {% for l in analyse.lignes %}
+        <tr>
+          <td><input type="checkbox" class="case-tableau" name="appliquer" value="{{ l.activite.id }}:{{ l.statut }}:{{ 1 if l.evaluee else 0 }}" aria-label="Appliquer pour l'activité {{ l.activite.code }}"{% if l.change %} checked{% endif %}></td>
+          <td><b>{{ l.activite.code }}</b> {{ l.activite.intitule }}</td>
+          <td><span class="statut statut--{{ l.actuel.statut }}">{{ libelles[l.actuel.statut] }}</span></td>
+          <td><span class="statut statut--{{ l.statut }}">{{ libelles[l.statut] }}</span></td>
+          <td>{{ "Oui" if l.evaluee else "—" }}</td>
+          <td class="petit texte-2">« {{ l.extrait }} »</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <div class="actions">
+    <button type="submit" class="bouton bouton--principal bouton--grand">Valider et mettre à jour le suivi</button>
+    <a class="bouton bouton--secondaire" href="/referentiel?classe={{ classe.id }}&vue={{ vue }}&bloc={{ bloc }}">Annuler</a>
+  </div>
+  <p class="aide">Les lignes déjà à jour sont décochées. Ensuite, tu peux corriger chaque activité dans le tableau du suivi.</p>
+</form>
+{% else %}
+<section class="carte">
+  <p>L'IA n'a reconnu aucune activité du référentiel dans ce texte. Précise-le (codes ou intitulés des activités) puis relance l'analyse.</p>
+  <a href="/referentiel?classe={{ classe.id }}&vue={{ vue }}&bloc={{ bloc }}">← Retour au suivi</a>
+</section>
+{% endif %}
+{% endblock %}

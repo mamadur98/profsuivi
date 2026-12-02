@@ -11,6 +11,12 @@
 {% if erreur %}
 <div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Modification impossible</span><span>{{ erreur }}</span></div>
 {% endif %}
+{% if proposition %}
+<div class="alerte alerte--info" role="status">
+  <span class="alerte-titre">Proposition de l'IA{% if proposition.activite %} : activité {{ proposition.activite.code }}{% endif %}</span>
+  <span>{{ proposition.justification }} Vérifie l'activité et les compétences cochées ci-dessous, puis clique sur « Enregistrer ».</span>
+</div>
+{% endif %}
 
 <div class="deux-colonnes deux-colonnes--inverse">
   <div class="colonne-fiche">
@@ -60,7 +66,7 @@
       </div>
       <div class="grille-2">
         <label class="champ">Activité
-          <select name="activite"><option value="">Aucune</option>{% with choisie = seance.activite_id %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}</select>
+          <select name="activite"><option value="">Aucune</option>{% with choisie = (proposition.activite.id if proposition and proposition.activite else seance.activite_id) %}{% include "bibliotheque/_options_activites.html" %}{% endwith %}</select>
         </label>
         <label class="champ">Dossier
           <select name="dossier"><option value="">Aucun dossier</option>{% for d in dossiers %}<option value="{{ d.id }}"{% if d.id == seance.dossier_id %} selected{% endif %}>{{ libelle_dossier(d) }}</option>{% endfor %}</select>
@@ -75,7 +81,11 @@
       </fieldset>
       {% endif %}
       <label class="champ">Notes<textarea name="notes" rows="3" placeholder="Déroulé, matériel, remarques…">{{ seance.notes }}</textarea></label>
-      <div class="actions"><button type="submit" class="bouton bouton--principal">Enregistrer</button></div>
+      <div class="actions">
+        <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+        <button type="submit" formaction="/bibliotheque/seances/{{ seance.id }}/rattacher" formnovalidate class="bouton bouton--secondaire"{% if not ia_active %} disabled title="Ajoute ta clé API dans Paramètres"{% endif %}>Proposer l'activité et les compétences</button>
+      </div>
+      <p class="aide">L'IA lit le cours et propose son rattachement au référentiel ; tu valides en enregistrant.</p>
     </form>
   </div>
 
@@ -95,6 +105,7 @@
       <h2 id="titre-generer">Générer</h2>
       <a class="bouton bouton--secondaire" href="/generateur?source=s:{{ seance.id }}&type=exercice&demande={{ ('Une variante de la séance « ' ~ seance.titre ~ ' », avec d\'autres données.') | urlencode }}">Générer une variante</a>
       <p class="aide">Ouvre le générateur avec cette séance comme source.</p>
+      <a class="bouton bouton--secondaire" href="/bibliotheque/style?seance={{ seance.id }}">Refaire cette séance dans mon style</a>
     </section>
     <form method="post" action="/bibliotheque/seances/{{ seance.id }}/supprimer" class="zone-danger" data-confirmer="Supprimer cette séance et ses fichiers ? C'est définitif.">
       <button type="submit" class="bouton bouton--danger">Supprimer la séance</button>

@@ -16,7 +16,7 @@ from ..navigation import ECRANS
 from ..services import bibliotheque as biblio
 from ..services import etablissements as etabs
 from ..services import referentiel as refs
-from ..services import suivi
+from ..services import assistants, ia, suivi
 from ..services.erreurs import ErreurSaisie
 from ..web import page
 
@@ -189,6 +189,83 @@ def associer(
         raise HTTPException(status_code=404)
     refs.associer(session, choisie, choix)
     return _aller(_url_suivi(choisie.id, ok="referentiel_associe"))
+
+
+# --- Analyse du texte du titulaire (IA) ---------------------------------------------
+
+
+def _classe_exigee(session: Session, annee: AnneeScolaire, identifiant: int) -> Classe:
+    choisie = _classe(session, annee, identifiant)
+    if choisie is None or choisie.id != identifiant:
+        raise HTTPException(status_code=404)
+    return choisie
+
+
+@router.post("/analyse", response_class=HTMLResponse)
+def analyser(
+    request: Request,
+    classe: int = Form(...),
+    vue: str = Form(suivi.VUE_CLASSE),
+    bloc: str = Form("tous"),
+    notes_titulaire: str = Form(""),
+    fichier: UploadFile | None = File(None),
+    session: Session = Depends(obtenir_session),
+    annee: AnneeScolaire = Depends(annee_courante),
+):
+    choisie = _classe_exigee(session, annee, classe)
+    emplacements = request.app.state.emplacements
+    if notes_titulaire.strip():
+        choisie.notes_titulaire = notes_titulaire.strip()[:50_000]
+    groupe = suivi.groupe_de_la_vue(choisie, vue)
+    vue_effective = suivi.VUE_CLASSE if groupe == suivi.VUE_CLASSE else groupe.id
+    image = None
+    try:
+        if fichier is not None and fichier.filename:
+            contenu = fichier.file.read()
+            if ia.est_une_image(fichier.filename):
+                image = ia.bloc_image(contenu, fichier.filename)
+            else:
+                texte = assistants.texte_du_fichier(emplacements, fichier.filename, contenu)
+                ajout = f"--- {biblio.nom_sain(fichier.filename)} ---\n{texte.strip()}"
+                choisie.notes_titulaire = (choisie.notes_titulaire + "\n\n" + ajout).strip()[:50_000]
+        session.add(choisie)
+        session.commit()
+        analyse = assistants.analyser_titulaire(session, emplacements, choisie, vue_effective, choisie.notes_titulaire, image)
+    except (ErreurSaisie, ia.ErreurIA) as probleme:
+        session.rollback()
+        contexte = {"ecran": ECRAN, "annee": annee, "classes": etabs.classes_de_l_annee(session, annee), "installes": refs.lister(session),
+                    "fournis": refs.fournis(), "erreur_analyse": str(probleme)}  # fmt: skip
+        contexte.update(_contexte_suivi(session, _classe_exigee(session, annee, classe), vue, bloc))
+        return page(request, "referentiel/suivi.html", contexte, status_code=400)
+    libelle_vue = "toute la classe" if vue_effective == suivi.VUE_CLASSE else f"le groupe {groupe.nom}"
+    return page(
+        request,
+        "referentiel/analyse.html",
+        {"ecran": ECRAN, "classe": choisie, "vue": str(vue_effective), "bloc": bloc, "analyse": analyse, "libelles": suivi.LIBELLES,
+         "libelle_vue": libelle_vue, "avec_photo": image is not None},  # fmt: skip
+    )
+
+
+@router.post("/analyse/appliquer")
+def appliquer_analyse(
+    classe: int = Form(...),
+    vue: str = Form(suivi.VUE_CLASSE),
+    bloc: str = Form("tous"),
+    appliquer: list[str] = Form(default_factory=list),
+    session: Session = Depends(obtenir_session),
+    annee: AnneeScolaire = Depends(annee_courante),
+):
+    choisie = _classe_exigee(session, annee, classe)
+    groupe = suivi.groupe_de_la_vue(choisie, vue)
+    vue_effective = suivi.VUE_CLASSE if groupe == suivi.VUE_CLASSE else groupe.id
+    choix = []
+    for valeur in appliquer:
+        identifiant, _, reste = valeur.partition(":")
+        statut, _, evaluee = reste.partition(":")
+        if identifiant.isdigit():
+            choix.append((int(identifiant), statut, evaluee == "1"))
+    assistants.appliquer_analyse(session, choisie, vue_effective, choix)
+    return _aller(_url_suivi(choisie.id, str(vue_effective), bloc, ok="suivi_mis_a_jour"))
 
 
 # --- Gestion des référentiels -------------------------------------------------------

@@ -61,11 +61,18 @@
     <input type="hidden" name="classe" value="{{ classe.id }}">
     <div class="champ"><textarea id="notes-titulaire" name="notes_titulaire" rows="4" placeholder="Ex. : la prospection et l'administration des ventes sont finies et évaluées…">{{ classe.notes_titulaire }}</textarea></div>
   </form>
-  <div class="actions">
-    <button type="button" class="bouton bouton--principal" disabled aria-describedby="aide-analyse">Analyser et mettre à jour</button>
-    <button type="button" class="bouton bouton--secondaire" disabled aria-describedby="aide-analyse">Importer un fichier ou une photo</button>
-    <span id="aide-analyse" class="aide">L'analyse par l'IA arrive au lot 9. En attendant, mets les statuts à jour dans le tableau.</span>
-  </div>
+  {% if erreur_analyse %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Analyse impossible</span><span>{{ erreur_analyse }}</span></div>{% endif %}
+  <form method="post" action="/referentiel/analyse" enctype="multipart/form-data" class="formulaire-ajout" data-attente="Analyse en cours…">
+    <input type="hidden" name="classe" value="{{ classe.id }}">
+    <input type="hidden" name="vue" value="{{ vue }}">
+    <input type="hidden" name="bloc" value="{{ bloc }}">
+    <input type="hidden" name="notes_titulaire" value="" data-copie-de="#notes-titulaire">
+    <label class="champ">Joindre un fichier ou une photo (facultatif)
+      <input type="file" name="fichier" accept=".docx,.pdf,.pptx,.txt,.md,.jpg,.jpeg,.png,.webp">
+    </label>
+    <button type="submit" class="bouton bouton--principal"{% if not ia_active %} disabled aria-describedby="aide-analyse"{% endif %}>Analyser et mettre à jour</button>
+  </form>
+  <p id="aide-analyse" class="aide">{% if ia_active %}L'IA te montre d'abord ce qu'elle a compris : rien n'est changé avant ta validation.{% else %}L'analyse utilise l'IA : ajoute ta clé API dans <a href="/parametres#cle-api">Paramètres</a>. En attendant, mets les statuts à jour dans le tableau.{% endif %}</p>
 </section>
 
 {% include "referentiel/_jauge.html" %}

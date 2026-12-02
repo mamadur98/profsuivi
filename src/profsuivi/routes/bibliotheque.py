@@ -8,6 +8,7 @@ from ..db import obtenir_session
 from ..dependances import exiger_demarrage
 from ..modeles import Activite, Dossier, Fichier, Seance
 from ..navigation import ECRANS
+from ..services import assistants, ia
 from ..services import bibliotheque as biblio
 from ..services import methodologie as methodo
 from ..services import referentiel as refs
@@ -156,9 +157,11 @@ def detail_seance(request: Request, identifiant: int, session: Session = Depends
     return _afficher_seance(request, session, seance)
 
 
-def _afficher_seance(request: Request, session: Session, seance: Seance, erreur: str | None = None, status_code: int = 200):
+def _afficher_seance(request: Request, session: Session, seance: Seance, erreur: str | None = None, status_code: int = 200, proposition=None):
     annee = annee_active(session)
     activite = session.get(Activite, seance.activite_id) if seance.activite_id else None
+    if proposition is not None and proposition.activite is not None:
+        activite = proposition.activite
     from sqlmodel import select
 
     autres = [s for s in session.exec(select(Seance).order_by(Seance.dossier_id, Seance.numero)) if s.id != seance.id]
@@ -169,7 +172,8 @@ def _afficher_seance(request: Request, session: Session, seance: Seance, erreur:
             **_commun(session),
             "seance": seance,
             "activite": activite,
-            "competences_liees": biblio.competences_de(session, seance),
+            "competences_liees": proposition.competences if proposition is not None else biblio.competences_de(session, seance),
+            "proposition": proposition,
             "autres_seances": autres,
             "libelle_seance": biblio.libelle_seance,
             "cibles": biblio.cibles(session, annee, seance),
@@ -209,6 +213,19 @@ async def modifier_seance(request: Request, identifiant: int, session: Session =
         session.rollback()
         return _afficher_seance(request, session, _seance(session, identifiant), str(erreur), 400)
     return _aller(f"/bibliotheque/seances/{identifiant}?ok=seance_enregistree")
+
+
+@router.post("/seances/{identifiant}/rattacher", response_class=HTMLResponse)
+def rattacher(request: Request, identifiant: int, session: Session = Depends(obtenir_session)):
+    seance = _seance(session, identifiant)
+    referentiel = assistants.referentiel_pour(session, seance)
+    try:
+        if referentiel is None:
+            raise ErreurSaisie("Installe d'abord un référentiel (écran Suivi du référentiel).")
+        proposition = assistants.proposer_rattachement(session, request.app.state.emplacements, seance, referentiel)
+    except (ErreurSaisie, ia.ErreurIA) as erreur:
+        return _afficher_seance(request, session, seance, str(erreur), 400)
+    return _afficher_seance(request, session, seance, proposition=proposition)
 
 
 @router.post("/seances/{identifiant}/supprimer")
@@ -418,3 +435,53 @@ def documents_generes(request: Request, session: Session = Depends(obtenir_sessi
         {**_commun(session), "onglet": "documents", "groupes": [(activites.get(i), groupes[i]) for i in ordre],
          "resume": gen.resume, "date_courte": gen.date_courte},  # fmt: skip
     )
+
+
+# --- Séance dans mon style (IA) -----------------------------------------------------
+
+
+def _page_style(request: Request, session: Session, valeurs: dict, erreur: str | None = None, status_code: int = 200):
+    from ..services import methodologie as methodo
+
+    return page(
+        request,
+        "bibliotheque/style.html",
+        {**_commun(session), "onglet": "methodologie", "valeurs": valeurs, "erreur": erreur,
+         "seances": list(session.exec(select(Seance).order_by(Seance.activite_id, Seance.numero))), "libelle_seance": biblio.libelle_seance,
+         "modeles": [s for s in (session.get(Seance, i) for i in methodo.lire(session)["modeles"]) if s]},  # fmt: skip
+        status_code=status_code,
+    )
+
+
+@router.get("/style", response_class=HTMLResponse)
+def formulaire_style(request: Request, seance: int | None = None, session: Session = Depends(obtenir_session)):
+    remplacee = session.get(Seance, seance) if seance else None
+    valeurs = {"mode": "remplacer" if remplacee else "nouvelle", "seance": remplacee.id if remplacee else None,
+               "activite": remplacee.activite_id if remplacee else None}  # fmt: skip
+    return _page_style(request, session, valeurs)
+
+
+@router.post("/style", response_class=HTMLResponse)
+def generer_style(
+    request: Request,
+    mode: str = Form("nouvelle"),
+    activite: str = Form(""),
+    seance: str = Form(""),
+    consignes: str = Form(""),
+    session: Session = Depends(obtenir_session),
+):
+    valeurs = {"mode": mode, "activite": _entier(activite), "seance": _entier(seance), "consignes": consignes}
+    try:
+        remplacee = session.get(Seance, valeurs["seance"]) if mode == "remplacer" and valeurs["seance"] else None
+        if mode == "remplacer" and remplacee is None:
+            raise ErreurSaisie("Choisis la séance à remplacer.")
+        choisie = session.get(Activite, valeurs["activite"]) if valeurs["activite"] else None
+        if choisie is None and remplacee is not None and remplacee.activite_id:
+            choisie = session.get(Activite, remplacee.activite_id)
+        if choisie is None:
+            raise ErreurSaisie("Choisis l'activité de la séance.")
+        creee = assistants.seance_dans_mon_style(session, request.app.state.emplacements, choisie, remplacee, consignes)
+    except (ErreurSaisie, ia.ErreurIA) as erreur:
+        session.rollback()
+        return _page_style(request, session, valeurs, str(erreur), 400)
+    return _aller(f"/bibliotheque/seances/{creee.id}?ok=seance_style")

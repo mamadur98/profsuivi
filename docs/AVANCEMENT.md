@@ -14,12 +14,12 @@ Document de reprise pour une nouvelle session de développement. À lire avec `C
 | 5 | Cahier de textes et récapitulatif mensuel PDF | fait |
 | 6 | Tableau de bord | fait |
 | 8 | IA 1 : générateur, exports Word/PDF, entreprises | fait |
-| 9 | IA 2 : analyse du titulaire, photo d'EDT, séance dans mon style, rattachement auto | **prochain** |
-| 10 | Nouvelle année | à faire |
+| 9 | IA 2 : analyse du titulaire, photo d'EDT, séance dans mon style, rattachement auto | fait |
+| 10 | Nouvelle année | **prochain** |
 | 11 | Exports PDF par écran et bilan combiné | à faire |
 | 12 | Installation, mises à jour, Paramètres complets, README collègues | à faire |
 
-Tout est sur `main` (un commit par lot). 335 tests `pytest` passent. Migrations : 0001 à 0007.
+Tout est sur `main` (un commit par lot). 343 tests `pytest` passent. Migrations : 0001 à 0007.
 
 ## Décisions déjà prises (à respecter)
 
@@ -37,12 +37,12 @@ Tout est sur `main` (un commit par lot). 335 tests `pytest` passent. Migrations 
 - **IA** (`services/ia.py`, lot 8) : SDK `anthropic` 2.x (installé sans compilation sur Mac Intel), modèle `claude-opus-5-5`, réflexion adaptative par défaut (paramètre `thinking` omis), `output_config.effort` (`medium` pour les documents, `low` pour les entreprises), réponses JSON par `output_config.format` (schéma imposé), streaming (`client.beta.messages.stream` + `get_final_message`), refus des filtres de sécurité rejoués par l'API (`fallbacks="default"`, beta `server-side-fallback-2026-07-01`). Consignes dans `prompts/<fonction>.md`. Erreurs traduites en français (`ErreurIA`, `SansCle`). Clé dans `<dossier de données>/.env` (droits 600), jamais dans les sauvegardes ; « Tester la clé » lit le modèle (`models.retrieve`, gratuit). Sans clé : `ia_active` faux dans tous les gabarits, boutons IA grisés. **Tests** : remplacer `ia._executer` (aucun vrai appel).
 - **Générateur** (`services/generateur.py`) : `Demande` (type, source `a:`/`d:`/`b:`/`s:`, format, durée, barème, entreprise réelle / fictive / aucune, corrigé, sujets A/B, version adaptée). Message envoyé : demande, réglages, extrait du référentiel (compétences), texte des cours (150 000 caractères au plus, signalé si raccourci), méthodologie, entreprise. `DocumentGenere` garde sujet, sujet B, version adaptée et corrigé en Markdown (`services/markdown.py` : aperçu HTML échappé, Word, PDF). Entreprise réelle : mention « Chiffres fictifs à but pédagogique. » ajoutée d'office ; entreprise proposée ou inventée par l'IA : ajoutée à la banque ; fictive : ses chiffres (`donnees_fictives`) sont renvoyés à chaque document. Exports dans `fichiers/generes/`. L'entreprise « fil rouge » est proposée d'office. « Générer une variante » (bibliothèque) ouvre le générateur avec la séance comme source. Onglet « Documents générés » dans la bibliothèque.
 - **Entreprises** (`services/entreprises.py`) : banque globale ; ajout réelle (l'IA complète les infos publiques, sans chiffres), fictive inventée par l'IA, ou ajout sans IA.
-- Boutons IA encore grisés jusqu'au lot 9 : « Analyser et mettre à jour » (suivi), « Importer depuis une photo » (emploi du temps), « Générer une séance dans mon style » (méthodologie).
+- **IA, partie 2** (`services/assistants.py`, lot 9) : rien n'est appliqué sans validation. Analyse du titulaire : texte (et fichier Word/PDF/PowerPoint joint, ajouté aux notes, ou photo JPEG/PNG envoyée comme image) → tableau « ce que l'IA a compris » (statut actuel, proposé, évaluée, extrait) → « Valider » applique les lignes cochées (source `analyse_ia`, pour la vue choisie). Photo d'emploi du temps : créneaux lus → tableau modifiable, classes et groupes rapprochés des miens (`assistants.rapprocher`), seuls ceux-là cochés → enregistrement (aucun si une ligne gardée est invalide). Rattachement : « Proposer l'activité et les compétences » sur la fiche d'une séance pré-remplit le formulaire, à enregistrer. Séance dans mon style (`/bibliotheque/style`) : méthodologie + texte des séances modèles → fiche prof et fiche élève en Word, nouvelle séance ou ajoutées à une séance existante (anciens fichiers gardés). Photos : 5 Mo au plus (`ia.bloc_image`).
 
 ## Ce qui reste, lot par lot
 
-### Lots 8 à 12
-Voir les §4.6, 4.8, 4.10, 4.12, 7 et 8 du cahier des charges. Lot 12 : ne rien publier (push, dépôt GitHub) sans l'accord explicite de l'utilisateur.
+### Lots 10 à 12
+Voir les §4.2, 4.12 et 8 du cahier des charges. Lot 12 : ne rien publier (push, dépôt GitHub) sans l'accord explicite de l'utilisateur.
 
 ## Questions encore ouvertes avec l'utilisateur (§10)
 Créneaux du jeudi et du vendredi, date de fin du remplacement, première semaine A, zone de vacances, dates des PFMP : l'utilisateur les saisira lui-même dans l'appli. Compte GitHub et ordinateurs des collègues : à demander au lot 12.

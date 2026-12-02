@@ -55,6 +55,9 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "entreprise_supprimee": ("Entreprise supprimée", ""),
     "cle_enregistree": ("Clé API enregistrée", "Les fonctions IA sont activées. Tu peux tester la clé."),
     "cle_supprimee": ("Clé API supprimée", "Les fonctions IA sont grisées."),
+    "suivi_mis_a_jour": ("Suivi mis à jour", "Tu peux corriger chaque ligne dans le tableau."),
+    "creneaux_importes": ("Créneaux importés", "Vérifie-les dans la grille ; un clic sur un créneau permet de le corriger."),
+    "seance_style": ("Séance préparée dans ton style", "La fiche prof et la fiche élève sont en Word : relis-les avant de les utiliser."),
 }
 
 gabarits = Jinja2Templates(directory=str(DOSSIER_GABARITS))

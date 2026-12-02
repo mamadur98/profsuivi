@@ -53,6 +53,15 @@ document.addEventListener("change", function (evenement) {
   if (caseACocher) caseACocher.checked = liste.selectedOptions[0].getAttribute("data-coche") === "1";
 });
 
+// Un champ caché marqué data-copie-de="#champ" reçoit, à l'envoi, la valeur de ce champ
+// (le texte du titulaire, saisi dans un autre formulaire, part avec l'analyse).
+document.addEventListener("submit", function (evenement) {
+  evenement.target.querySelectorAll && evenement.target.querySelectorAll("[data-copie-de]").forEach(function (champ) {
+    const source = document.querySelector(champ.getAttribute("data-copie-de"));
+    if (source) champ.value = source.value;
+  });
+}, true);
+
 // Un formulaire marqué data-attente="…" affiche ce message sur son bouton pendant l'envoi
 // (génération par l'IA : cela peut prendre une minute ou deux).
 document.addEventListener("submit", function (evenement) {

@@ -639,3 +639,14 @@ details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: v
 .tableau-defilant { overflow-x: auto; }
 @media (max-width: 599px) { .feuille { padding: 20px; } }
 form[aria-busy="true"] { cursor: progress; }
+
+/* ---------- Propositions de l'IA (lot 9) ---------- */
+
+.case-tableau { width: 20px; height: 20px; accent-color: var(--bleu); }
+.tableau--saisie td { padding: 6px 8px; }
+.tableau--saisie input, .tableau--saisie select {
+  min-height: 40px; padding: 6px 8px; font: inherit; font-size: 13px;
+  border: 1px solid var(--gris-bordure); border-radius: var(--rayon); background: var(--carte);
+}
+.ligne-erreur td { background: var(--rouge-pale); }
+details.carte > summary { min-height: 0; }
