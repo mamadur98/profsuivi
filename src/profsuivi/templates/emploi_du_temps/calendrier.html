@@ -5,7 +5,15 @@
     <div class="surtitre">{% if etablissement %}{{ etablissement.nom }} · {% endif %}Année {{ annee.libelle }}</div>
     <h1>{{ ecran.titre }}</h1>
   </div>
-  <div class="actions">{% include "emploi_du_temps/_choix_etablissement.html" %}</div>
+  <div class="actions">
+    {% include "emploi_du_temps/_choix_etablissement.html" %}
+    {% if etablissement %}
+    <form method="post" action="/exports/calendrier">
+      <input type="hidden" name="etablissement" value="{{ etablissement.id }}">
+      <button type="submit" class="bouton bouton--secondaire"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exporter en PDF</button>
+    </form>
+    {% endif %}
+  </div>
 </header>
 
 {% if erreur %}<div class="alerte alerte--erreur" role="alert"><span class="alerte-titre">Opération impossible</span><span>{{ erreur }}</span></div>{% endif %}

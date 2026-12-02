@@ -18,6 +18,12 @@
       <noscript><button type="submit" class="bouton bouton--secondaire">Afficher</button></noscript>
     </form>
     {% endif %}
+    {% if referentiel %}
+    <form method="post" action="/exports/suivi">
+      <input type="hidden" name="classe" value="{{ classe.id }}"><input type="hidden" name="vue" value="{{ vue }}"><input type="hidden" name="bloc" value="{{ bloc }}">
+      <button type="submit" class="bouton bouton--secondaire"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exporter en PDF</button>
+    </form>
+    {% endif %}
     <a class="bouton bouton--secondaire" href="/referentiel/gestion">Gérer les référentiels</a>
   </div>
 </header>

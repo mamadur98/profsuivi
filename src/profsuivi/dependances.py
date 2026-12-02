@@ -25,8 +25,21 @@ def exiger_demarrage(session: Session = Depends(obtenir_session)) -> None:
         raise DemarrageRequis()
 
 
+def annee_affichee(request: Request, session: Session = Depends(obtenir_session)) -> AnneeScolaire:
+    """L'année affichée : l'année active, ou l'année archivée que l'on consulte. Pour lire ou exporter."""
+    from .services import nouvelle_annee
+
+    consultee = nouvelle_annee.archivee(session, request.cookies.get(nouvelle_annee.COOKIE))
+    if consultee is not None:
+        return consultee
+    annee = annee_active(session)
+    if annee is None:
+        raise DemarrageRequis()
+    return annee
+
+
 def annee_courante(request: Request, session: Session = Depends(obtenir_session)) -> AnneeScolaire:
-    """L'année affichée : l'année active, ou l'année archivée que l'on consulte (lecture seule)."""
+    """L'année affichée ; une année archivée est en lecture seule (toute modification est refusée)."""
     from .services import nouvelle_annee
 
     consultee = nouvelle_annee.archivee(session, request.cookies.get(nouvelle_annee.COOKIE))

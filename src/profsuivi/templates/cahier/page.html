@@ -6,7 +6,12 @@
     <h1>{{ ecran.titre }}</h1>
   </div>
   <div class="actions">
-    {% if etablissement %}{% include "cahier/_compteur.html" %}{% endif %}
+    {% if etablissement %}{% include "cahier/_compteur.html" %}
+    <form method="post" action="/exports/cahier">
+      <input type="hidden" name="etablissement" value="{{ etablissement.id }}"><input type="hidden" name="pour" value="{{ pour }}"><input type="hidden" name="mois" value="{{ mois }}">
+      <button type="submit" class="bouton bouton--secondaire"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exporter en PDF</button>
+    </form>
+    {% endif %}
     {% include "emploi_du_temps/_choix_etablissement.html" %}
   </div>
 </header>

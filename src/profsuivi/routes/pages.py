@@ -8,7 +8,8 @@ from ..db import obtenir_session
 from ..dependances import annee_courante, exiger_demarrage
 from ..modeles import AnneeScolaire
 from ..navigation import ECRANS, Ecran
-from ..services import cahier, etablissements, tableau
+from ..services import bilan, cahier, etablissements, tableau
+from ..services.pdf import lister_exports
 from ..services.annee import lire_profil
 from ..web import page
 
@@ -41,6 +42,8 @@ def tableau_de_bord(
             "vues": tableau.options_vues(classes),
             "tdb": tableau.construire(session, annee, choisie) if choisie else None,
             "jour_court": cahier.jour_court,
+            "parties_bilan": bilan.PARTIES, "periodes_bilan": bilan.PERIODES, "modeles_bilan": bilan.MODELES,
+            "derniers_exports": lister_exports(request.app.state.emplacements, 5),
         },
     )
 

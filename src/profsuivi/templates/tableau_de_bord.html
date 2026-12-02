@@ -7,11 +7,6 @@
     <h1>Bonjour{% if profil.nom %} {{ profil.nom }}{% endif %}</h1>
   </div>
   <div class="actions">
-    <button type="button" class="bouton bouton--sombre" disabled aria-describedby="aide-bilan">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      Exporter un bilan PDF
-    </button>
-    <span id="aide-bilan" class="sr-only">Le bilan PDF arrive au lot 11.</span>
     {% if vues | length > 1 %}
     <form method="get" action="/" class="selecteur">
       <label class="champ">Classe
@@ -24,6 +19,42 @@
     {% endif %}
   </div>
 </header>
+
+{% if tdb %}
+<details id="bilan" class="panneau-export">
+  <summary class="bouton bouton--sombre"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exporter un bilan PDF</summary>
+  <form method="post" action="/exports/bilan" class="panneau-export-contenu" aria-label="Exporter un bilan PDF" novalidate>
+    <fieldset class="groupe-champs groupe-champs--nu">
+      <legend>Que mettre dans le PDF ?</legend>
+      {% for code, libelle in parties_bilan.items() %}<label class="case"><input type="checkbox" name="parties" value="{{ code }}" checked> {{ libelle }}</label>{% endfor %}
+    </fieldset>
+    <div class="pile pile--serree">
+      <label class="champ">Période
+        <select name="periode" data-commande-visibilite>{% for code, libelle in periodes_bilan.items() %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select>
+      </label>
+      <div class="grille-deux-champs" data-visible-si="periode=dates" hidden>
+        <label class="champ">Du<input type="date" name="debut"></label>
+        <label class="champ">Au<input type="date" name="fin"></label>
+      </div>
+      <label class="champ">Groupe
+        <select name="vue">{% for code, libelle in vues if code == "c:" ~ tdb.vue.classe.id or (code.startswith("g:") and code[2:] | int in tdb.vue.classe.groupes | map(attribute="id") | list) %}<option value="{{ code }}"{% if code == tdb.vue.code %} selected{% endif %}>{{ "Classe entière" if code.startswith("c:") else libelle.split(" · ")[-1] }}</option>{% endfor %}</select>
+      </label>
+      <label class="champ">Modèle
+        <select name="modele">{% for code, libelle in modeles_bilan.items() %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <div class="panneau-export-pied">
+      <span class="texte-2 petit">Un seul fichier PDF, avec une page de garde et un sommaire, rangé dans <code>fichiers/exports</code>.</span>
+      <button type="submit" class="bouton bouton--principal">Générer le PDF</button>
+    </div>
+    {% if derniers_exports %}
+    <div class="panneau-export-pied">
+      <span class="petit"><b>Derniers exports :</b> {% for f in derniers_exports %}<a href="/exports/fichiers/{{ f.name | urlencode }}">{{ f.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+    </div>
+    {% endif %}
+  </form>
+</details>
+{% endif %}
 
 {% if not tdb %}
 <section class="carte">
